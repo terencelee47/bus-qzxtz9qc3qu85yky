@@ -1,12 +1,9 @@
 <!doctype html>
 <html lang="zh-HK">
-  <head>
+  <head><meta name="robots" content="noindex, nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="天鑽巴士">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="robots" content="noindex, nofollow" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="天鑽巴士" />
     <link rel="icon" href="data:," />
     <title>天鑽穿梭巴士 ABC線</title>
     <script id="hatch-space-target">
@@ -479,6 +476,121 @@
         .hero-stops { font-size: 15.5px; padding: 8px 14px; }
       }
 
+      /* ---------- 出街神器 planner (app only, collapsed) ---------- */
+      .planner {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 20px; box-shadow: var(--shadow);
+        margin-bottom: 12px; overflow: hidden;
+      }
+      .planner-head {
+        appearance: none; border: 0; background: transparent; color: var(--ink);
+        font: inherit; width: 100%; cursor: pointer; text-align: left;
+        display: flex; align-items: center; gap: 8px;
+        padding: 11px 16px; min-height: 46px;
+      }
+      .planner-title { font-size: 15px; font-weight: 800; flex: none; }
+      .planner-summary {
+        font-size: 14px; color: var(--muted); font-weight: 600;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+      }
+      .planner-summary strong { color: var(--accent); }
+      .planner-summary .late { color: var(--red); }
+      .pl-day-tag {
+        display: inline-block; background: var(--amber-soft); color: var(--amber);
+        font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+        vertical-align: 1px; margin-right: 4px;
+      }
+      .pl-day-tag[hidden] { display: none; }
+      .planner-chev { margin-left: auto; flex: none; color: var(--muted); font-size: 15px; font-weight: 700; }
+      .planner-body { padding: 10px 14px 14px; border-top: 1px solid var(--line); }
+      .pl-row-flex { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+      .pl-row-flex:first-child { margin-top: 0; }
+      .pl-label { font-size: 12.5px; font-weight: 800; color: var(--muted); flex: none; }
+      .segmented.cols-2 { grid-template-columns: 1fr 1fr; }
+      .pl-input {
+        font: inherit; font-size: 16px; font-weight: 700;
+        color: var(--ink); background: var(--surface-2);
+        border: 1px solid var(--line); border-radius: 10px;
+        padding: 7px 10px; min-height: 38px; min-width: 0;
+      }
+      .pl-input::placeholder { color: var(--muted); font-weight: 500; font-size: 14px; }
+      #pl-time { flex: none; width: 134px; }
+      .pl-combo { position: relative; flex: 1; min-width: 120px; }
+      .pl-combo .pl-input { width: 100%; }
+      .pl-station-list {
+        position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20;
+        max-height: 264px; overflow-y: auto; overscroll-behavior: contain;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 12px; box-shadow: var(--shadow); padding: 4px;
+      }
+      .pl-station-list[hidden] { display: none; }
+      .pl-station-item {
+        appearance: none; border: 0; background: transparent; color: var(--ink);
+        font: inherit; width: 100%; text-align: left; cursor: pointer;
+        display: flex; align-items: baseline; gap: 8px;
+        padding: 8px 10px; border-radius: 8px; font-size: 15px; font-weight: 600;
+      }
+      .pl-station-item .en { font-size: 12px; color: var(--muted); font-weight: 500; }
+      .pl-station-item .mins { margin-left: auto; font-size: 13px; color: var(--accent); font-weight: 700; white-space: nowrap; }
+      .pl-station-item.current { background: var(--accent-soft); }
+      .pl-station-empty { padding: 10px; font-size: 14px; color: var(--muted); }
+      .pl-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+      .pl-chip {
+        appearance: none; font: inherit; font-size: 13px; font-weight: 700;
+        color: var(--muted); background: var(--surface-2);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 3px 8px; min-height: 28px; cursor: pointer;
+      }
+      .pl-chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+      .pl-scenario { flex: 1; min-width: 180px; }
+      .pl-scenario button { min-height: 32px; font-size: 13.5px; }
+      .pl-stepper { display: flex; align-items: center; gap: 5px; }
+      .pl-step-ctl {
+        display: flex; align-items: center; gap: 1px;
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 2px;
+      }
+      .pl-step-btn {
+        appearance: none; border: 0; background: var(--surface); color: var(--ink);
+        font: inherit; font-size: 15px; font-weight: 700; line-height: 1;
+        width: 25px; height: 27px; border-radius: 7px; cursor: pointer; flex: none;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+      }
+      .pl-step-val { font-size: 13px; font-weight: 700; white-space: nowrap; min-width: 32px; text-align: center; }
+      .pl-result { margin-top: 12px; }
+      .pl-leave {
+        display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap;
+        background: var(--accent-soft); border-radius: 14px; padding: 10px 14px;
+      }
+      .pl-leave .pl-leave-label { font-size: 14px; font-weight: 800; color: var(--accent); }
+      .pl-leave .pl-leave-time { font-size: 42px; line-height: 1; font-weight: 800; color: var(--ink); }
+      .pl-leave .pl-leave-in { font-size: 13.5px; font-weight: 700; color: var(--accent); }
+      .pl-leave .pl-leave-in.now { color: var(--red); }
+      .pl-timeline {
+        margin-top: 9px; font-size: 15.5px; font-weight: 650; line-height: 1.5;
+        text-align: center;
+      }
+      .pl-timeline .arr { color: var(--muted); margin: 0 3px; }
+      .pl-timeline .early { color: var(--accent); font-weight: 800; }
+      .pl-timeline .late { color: var(--red); font-weight: 800; }
+      .pl-safer { margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; }
+      .pl-safer strong { color: var(--ink); }
+      .pl-live { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--accent); text-align: center; }
+      .pl-live:empty { display: none; }
+      .pl-actions { display: flex; gap: 8px; margin-top: 11px; justify-content: center; }
+      .pl-btn {
+        text-align: center; text-decoration: none;
+        font-size: 13.5px; font-weight: 800; border-radius: 999px;
+        padding: 7px 18px; min-height: 34px;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .pl-btn.maps { background: var(--accent); color: var(--accent-ink); }
+      .pl-btn.mtr { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+      @media (max-width: 430px) {
+        .planner-head { padding: 10px 14px; }
+        .pl-leave .pl-leave-time { font-size: 38px; }
+        .pl-timeline { font-size: 14.5px; }
+      }
+
       /* ---------- widget: next two buses only ---------- */
       .widget { display: none; }
       html[data-hatch-view="widget"] .app { display: none; }
@@ -637,6 +749,63 @@
           <button type="button" data-theme-pref="dark" aria-pressed="false">深</button>
         </div>
       </div>
+
+      <section class="planner" aria-label="出街神器">
+        <button type="button" class="planner-head" id="planner-toggle" aria-expanded="false">
+          <span class="planner-title">出街神器</span>
+          <span class="planner-summary num" id="planner-summary"></span>
+          <span class="planner-chev" id="planner-chev">▾</span>
+        </button>
+        <div class="planner-body" id="planner-body" hidden>
+          <div class="pl-row-flex">
+            <span class="pl-day-tag" id="pl-day-tag" hidden>聽日</span>
+            <input class="pl-input num" id="pl-time" type="time" step="300" aria-label="約人時間" />
+            <div class="pl-combo">
+              <input class="pl-input" id="pl-station-input" type="text" autocomplete="off"
+                     aria-label="目的地港鐵站" placeholder="搜尋車站" />
+              <div class="pl-station-list" id="pl-station-list" hidden></div>
+            </div>
+          </div>
+          <div class="pl-row-flex">
+            <div class="pl-chips" id="pl-chips" role="group" aria-label="常用目的地站"></div>
+          </div>
+          <div class="pl-row-flex">
+            <span class="pl-label">早到</span>
+            <div class="pl-chips" id="pl-buffer-chips" role="group" aria-label="早到分鐘"></div>
+          </div>
+          <div class="pl-row-flex">
+            <span class="pl-label">等車</span>
+            <div class="segmented cols-2 pl-scenario" role="group" aria-label="等車情境" data-group="planner-scenario">
+              <button type="button" data-pl-scenario="normal" aria-pressed="true">正常·5分</button>
+              <button type="button" data-pl-scenario="lucky" aria-pressed="false">極好彩·1分</button>
+            </div>
+          </div>
+          <div class="pl-row-flex">
+            <span class="pl-stepper">
+              <span class="pl-label">去站</span>
+              <span class="pl-step-ctl">
+                <button type="button" class="pl-step-btn" data-pl-step="walkTo:-1" aria-label="去站減少1分鐘">−</button>
+                <span class="pl-step-val num" id="pl-val-walkTo">5分</span>
+                <button type="button" class="pl-step-btn" data-pl-step="walkTo:1" aria-label="去站增加1分鐘">＋</button>
+              </span>
+            </span>
+            <span class="pl-stepper">
+              <span class="pl-label">到後行</span>
+              <span class="pl-step-ctl">
+                <button type="button" class="pl-step-btn" data-pl-step="walkAfter:-1" aria-label="到後行減少1分鐘">−</button>
+                <span class="pl-step-val num" id="pl-val-walkAfter">5分</span>
+                <button type="button" class="pl-step-btn" data-pl-step="walkAfter:1" aria-label="到後行增加1分鐘">＋</button>
+              </span>
+            </span>
+          </div>
+          <div class="pl-result" id="pl-result"></div>
+          <div class="pl-live num" id="pl-live"></div>
+          <div class="pl-actions">
+            <a class="pl-btn maps" id="pl-maps" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E5%A4%A9%E9%91%BD+%E5%A4%A7%E5%9F%94&amp;destination=%E9%87%91%E9%90%98%E7%AB%99&amp;travelmode=transit" target="_blank" rel="noopener">Google Maps</a>
+            <a class="pl-btn mtr" href="https://www.mtr.com.hk/mtrmobile/en/transport/trip-planner/" target="_blank" rel="noopener">MTR</a>
+          </div>
+        </div>
+      </section>
 
       <section class="toggle-card controls" aria-label="出街路線、方向同上落座選擇">
         <div class="toggle-row">
@@ -1287,6 +1456,8 @@
             wSecond.style.display = "none";
             wSecond.innerHTML = "";
           }
+
+          updatePlanner(nowMs);
         }
 
         // One position fix on open (app only — the widget keeps the
@@ -1403,6 +1574,406 @@
                 b.getAttribute("data-theme-pref") === themeMode ? "true" : "false");
             });
         }
+        // ---------- 出街神器 planner ----------
+        // Appointment time + destination MTR station -> latest shuttle
+        // that still gets there. No day selector: if today's time has
+        // passed or can no longer be made, it means tomorrow （聽日 tag).
+        // Shuttle 10 min to Tai Po Market, MTR wait 5 min （正常） / 1 min
+        // （極好彩）, MTR minutes below approximate, plus 早到 buffer and
+        // walks. Respects 出街路線 (lineMode) and boarding tower, using
+        // the weekday/holiday table for the appointment date. Inputs
+        // saved per device. App only — widget never shows the planner.
+        // [code, 中文站名, English, 約分鐘 from 大埔墟站]
+        var MTR_STATIONS = [
+          ["TAP", "大埔墟", "Tai Po Market", 0], ["TWO", "太和", "Tai Wo", 2], ["UNI", "大學", "University", 6], ["FAN", "粉嶺", "Fanling", 8],
+          ["FOT", "火炭", "Fo Tan", 10], ["SHS", "上水", "Sheung Shui", 10], ["SHT", "沙田", "Sha Tin", 12], ["TAW", "大圍", "Tai Wai", 14],
+          ["LOW", "羅湖", "Lo Wu", 15], ["KOT", "九龍塘", "Kowloon Tong", 19], ["CKT", "車公廟", "Che Kung Temple", 20], ["HIK", "顯徑", "Hin Keng", 21],
+          ["MKK", "旺角東", "Mong Kok East", 22], ["STW", "沙田圍", "Sha Tin Wai", 22], ["CIO", "第一城", "City One", 24], ["HUH", "紅磡", "Hung Hom", 25],
+          ["SKM", "石硤尾", "Shek Kip Mei", 25], ["LOF", "樂富", "Lok Fu", 26], ["SHM", "石門", "Shek Mun", 26], ["DIH", "鑽石山", "Diamond Hill", 27],
+          ["PRE", "太子", "Prince Edward", 27], ["EXC", "會展", "Exhibition Centre", 28], ["WTS", "黃大仙", "Wong Tai Sin", 28], ["KAT", "啟德", "Kai Tak", 29],
+          ["MOK", "旺角", "Mong Kok", 29], ["ADM", "金鐘", "Admiralty", 30], ["HOM", "何文田", "Ho Man Tin", 30], ["TSH", "大水坑", "Tai Shui Hang", 30],
+          ["ETS", "尖東", "East Tsim Sha Tsui", 31], ["SUW", "宋皇臺", "Sung Wong Toi", 31], ["YMT", "油麻地", "Yau Ma Tei", 31], ["CHH", "彩虹", "Choi Hung", 32],
+          ["HEO", "恆安", "Heng On", 32], ["TKW", "土瓜灣", "To Kwa Wan", 32], ["AUS", "柯士甸", "Austin", 33], ["MOS", "馬鞍山", "Ma On Shan", 34],
+          ["SSP", "深水埗", "Sham Shui Po", 34], ["KOB", "九龍灣", "Kowloon Bay", 35], ["CEN", "中環", "Central", 36], ["CSW", "長沙灣", "Cheung Sha Wan", 36],
+          ["TST", "尖沙咀", "Tsim Sha Tsui", 36], ["WAC", "灣仔", "Wan Chai", 36], ["WHA", "黃埔", "Whampoa", 36], ["WKS", "烏溪沙", "Wu Kai Sha", 36],
+          ["JOR", "佐敦", "Jordan", 37], ["NTK", "牛頭角", "Ngau Tau Kok", 37], ["LCK", "茘枝角", "Lai Chi Kok", 38], ["NAC", "南昌", "Nam Cheong", 38],
+          ["SHW", "上環", "Sheung Wan", 38], ["CAB", "銅鑼灣", "Causeway Bay", 39], ["KWT", "觀塘", "Kwun Tong", 39], ["MEF", "美孚", "Mei Foo", 40],
+          ["SYP", "西營盤", "Sai Ying Pun", 40], ["HOK", "香港", "Hong Kong", 41], ["OCP", "海洋公園", "Ocean Park", 41], ["TIH", "天后", "Tin Hau", 41],
+          ["HKU", "香港大學", "HKU", 42], ["LAT", "藍田", "Lam Tin", 42], ["WCH", "黃竹坑", "Wong Chuk Hang", 42], ["FOH", "炮台山", "Fortress Hill", 43],
+          ["KOW", "九龍", "Kowloon", 43], ["KET", "堅尼地城", "Kennedy Town", 44], ["LAK", "茘景", "Lai King", 44], ["OLY", "奧運", "Olympic", 44],
+          ["YAT", "油塘", "Yau Tong", 44], ["LET", "利東", "Lei Tung", 45], ["NOP", "北角", "North Point", 45], ["KWF", "葵芳", "Kwai Fong", 46],
+          ["QUB", "鰂魚涌", "Quarry Bay", 47], ["SOH", "海怡半島", "South Horizons", 47], ["KWH", "葵興", "Kwai Hing", 48], ["TIK", "調景嶺", "Tiu Keng Leng", 48],
+          ["TWW", "荃灣西", "Tsuen Wan West", 48], ["TAK", "太古", "Tai Koo", 49], ["TSY", "青衣", "Tsing Yi", 49], ["SWH", "西灣河", "Sai Wan Ho", 50],
+          ["TWH", "大窩口", "Tai Wo Hau", 50], ["SKW", "筲箕灣", "Shau Kei Wan", 52], ["TSW", "荃灣", "Tsuen Wan", 52], ["TKO", "將軍澳", "Tseung Kwan O", 53],
+          ["HAH", "坑口", "Hang Hau", 55], ["HFC", "杏花邨", "Heng Fa Chuen", 55], ["POA", "寶琳", "Po Lam", 57], ["CHW", "柴灣", "Chai Wan", 58],
+          ["SUN", "欣澳", "Sunny Bay", 58], ["KSR", "錦上路", "Kam Sheung Road", 60], ["YUL", "元朗", "Yuen Long", 65], ["AIR", "機場", "Airport", 67],
+          ["LOP", "朗屏", "Long Ping", 67], ["DIS", "迪士尼", "Disneyland Resort", 68], ["AWE", "博覽館", "AsiaWorld-Expo", 69], ["TUC", "東涌", "Tung Chung", 69],
+          ["TIS", "天水圍", "Tin Shui Wai", 70], ["SIH", "兆康", "Siu Hong", 77], ["TUM", "屯門", "Tuen Mun", 80]
+        ];
+        var MTR_BY_CODE = {};
+        MTR_STATIONS.forEach(function (s) { MTR_BY_CODE[s[0]] = s; });
+        var PLANNER_KEY = "regent-shuttle-planner-v1";
+        var NORTHBOUND = { TWO: true, FAN: true, SHS: true, LOW: true };
+        var plannerOpen = false;
+        var plannerState = null;
+        var plannerCache = "";
+        var mtrLiveLast = 0;
+        var mtrLiveBusy = false;
+
+        function plannerDefaultTime(nowMs) {
+          var todayStart = Math.floor(nowMs / 86400000) * 86400000;
+          var nextHour = Math.floor((nowMs - todayStart) / 3600000) + 1;
+          // Next hour, clamped to hours the shuttle + MTR can serve.
+          // Day is inferred later, so 10:00 late at night = tomorrow.
+          if (nextHour >= 22 || nextHour <= 7) return "10:00";
+          return nextHour + ":00";
+        }
+        function clampNum(v, lo, hi, fallback) {
+          v = Math.round(+v);
+          return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : fallback;
+        }
+        function loadPlanner() {
+          plannerState = {
+            offset: 0, time: plannerDefaultTime(hkNow()), station: "ADM",
+            buffer: 10, walkTo: 5, walkAfter: 5, scenario: "normal"
+          };
+          try {
+            var saved = JSON.parse(window.localStorage.getItem(PLANNER_KEY) || "null");
+            if (!saved) return;
+            if (MTR_BY_CODE[saved.station]) plannerState.station = saved.station;
+            plannerState.buffer = [0, 5, 10, 15, 20, 30].indexOf(+saved.buffer) >= 0
+              ? +saved.buffer : 10;
+            if (saved.scenario === "lucky" || saved.scenario === "normal") {
+              plannerState.scenario = saved.scenario;
+            }
+            plannerState.walkTo = clampNum(saved.walkTo, 0, 30, 5);
+            plannerState.walkAfter = clampNum(saved.walkAfter, 0, 30, 5);
+            // Time only — the day is inferred (past/too-soon = tomorrow),
+            // so a saved time stays useful the next day too.
+            if (/^\d{1,2}:\d{2}$/.test(saved.time || "")) {
+              plannerState.time = saved.time;
+            }
+          } catch (e) { /* storage unavailable: keep defaults */ }
+        }
+        function savePlanner() {
+          try {
+            window.localStorage.setItem(PLANNER_KEY, JSON.stringify({
+              time: plannerState.time, station: plannerState.station,
+              buffer: plannerState.buffer,
+              walkTo: plannerState.walkTo, walkAfter: plannerState.walkAfter,
+              scenario: plannerState.scenario
+            }));
+          } catch (e) { /* ignore */ }
+        }
+        function fmtClock(ms) {
+          var d = new Date(ms);
+          return d.getUTCHours() + ":" + pad(d.getUTCMinutes());
+        }
+        // Outbound departures that actually stop at the boarding tower.
+        // Purple B*接載 services replace all-stops A services, so they
+        // count for every tower. Same time+line duplicates keep the
+        // arrangement that stops at this tower.
+        function plannerDeps(dayStart, offset) {
+          var type = dayType(dayStart).type;
+          var want = towerMode + "座";
+          var seen = {};
+          return departures("out", dayStart, type, offset).filter(function (d) {
+            if (d.stops.color !== "purple" &&
+                d.stops.text.split(">").indexOf(want) < 0) return false;
+            var key = d.line + ":" + d.label;
+            if (seen[key]) return false;
+            seen[key] = true;
+            return true;
+          });
+        }
+        // 0 = today, 1 = tomorrow: today's time already passed, no
+        // shuttle left today, or even the next shuttle arrives late.
+        function plannerOffset(nowMs) {
+          var todayStart = Math.floor(nowMs / 86400000) * 86400000;
+          var apptToday = todayStart + toMin(plannerState.time) * 60000;
+          if (apptToday <= nowMs) return 1;
+          var station = MTR_BY_CODE[plannerState.station] || MTR_BY_CODE.ADM;
+          var wait = station[3] > 0
+            ? (plannerState.scenario === "lucky" ? 1 : 5) : 0;
+          var afterShuttle = 10 + wait + station[3] + plannerState.walkAfter;
+          var future = plannerDeps(todayStart, 0)
+            .filter(function (d) { return d.ms > nowMs; });
+          if (!future.length) return 1;
+          return future[0].ms + afterShuttle * 60000 > apptToday ? 1 : 0;
+        }
+        function computePlanner(nowMs, scenario) {
+          plannerState.offset = plannerOffset(nowMs);
+          var todayStart = Math.floor(nowMs / 86400000) * 86400000;
+          var apptDay = todayStart + plannerState.offset * 86400000;
+          var apptMs = apptDay + toMin(plannerState.time) * 60000;
+          var station = MTR_BY_CODE[plannerState.station] || MTR_BY_CODE.ADM;
+          var mtrMin = station[3];
+          var lucky = (scenario || plannerState.scenario) === "lucky";
+          var wait = mtrMin > 0 ? (lucky ? 1 : 5) : 0;
+          var stopBuffer = lucky ? 0 : 2;
+          var afterShuttle = 10 + wait + mtrMin + plannerState.walkAfter;
+          var deadline = apptMs - plannerState.buffer * 60000 - afterShuttle * 60000;
+          var future = plannerDeps(apptDay, plannerState.offset)
+            .filter(function (d) { return d.ms > nowMs; });
+          var feasible = future.filter(function (d) { return d.ms <= deadline; });
+          var pick = null, safer = null, status = "ok", pickNextDay = false;
+          if (apptMs <= nowMs) {
+            status = "past";
+          } else if (feasible.length) {
+            pick = feasible[feasible.length - 1];
+            // Safer = strictly earlier departure (another line at the
+            // same minute is not safer).
+            var earlier = future.filter(function (d) { return d.ms < pick.ms; });
+            safer = earlier.length ? earlier[earlier.length - 1] : null;
+          } else if (future.length) {
+            pick = future[0];
+            status = pick.ms + afterShuttle * 60000 <= apptMs ? "tight" : "late";
+          } else {
+            var nextDay = plannerDeps(apptDay + 86400000, plannerState.offset + 1);
+            pick = nextDay[0] || null;
+            pickNextDay = true;
+            status = "late";
+          }
+          var arrival = pick ? pick.ms + afterShuttle * 60000 : null;
+          return {
+            apptDay: apptDay, apptMs: apptMs, station: station,
+            mtrMin: mtrMin, wait: wait, afterShuttle: afterShuttle,
+            pick: pick, safer: safer, status: status, pickNextDay: pickNextDay,
+            arrival: arrival, stopBuffer: stopBuffer, lucky: lucky,
+            leave: pick ? pick.ms - (plannerState.walkTo + stopBuffer) * 60000 : null,
+            early: arrival ? Math.round((apptMs - arrival) / 60000) : null
+          };
+        }
+        function plannerTimeline(c, nowMs) {
+          var pick = c.pick;
+          var atTaiPo = pick.ms + 10 * 60000;
+          var html = "<div class='pl-leave'>" +
+            "<span class='pl-leave-label'>出門</span>" +
+            "<span class='pl-leave-time num'>" +
+            (plannerState.offset === 1
+              ? "<span class='pl-day-tag' style='font-size:13px;vertical-align:0.9em'>聽日</span>" : "") +
+            fmtClock(c.leave) + "</span>" +
+            (c.leave > nowMs
+              ? "<span class='pl-leave-in'>仲有" + countdownText(c.leave - nowMs) + "</span>"
+              : "<span class='pl-leave-in now'>即走！</span>") +
+            "</div>";
+          var earlyHtml = c.early >= 0
+            ? "<span class='early'>早" + c.early + "分</span>"
+            : "<span class='late'>遲" + (-c.early) + "分</span>";
+          html += "<div class='pl-timeline num'>" + lineTag(pick.line) + " " +
+            pick.label + "<span class='arr'>→</span>大埔墟" + fmtClock(atTaiPo);
+          if (c.mtrMin > 0) {
+            html += "<span class='arr'>→</span>" + c.station[1] +
+              "約" + fmtClock(c.arrival);
+          }
+          html += "（" + earlyHtml + "）</div>";
+          if (c.safer) {
+            var saferLeave = c.safer.ms - (plannerState.walkTo + c.stopBuffer) * 60000;
+            html += "<div class='pl-safer'>穩陣 " + lineTag(c.safer.line) +
+              " <span class='num'>" + c.safer.label + "</span> · <strong class='num'>" +
+              fmtClock(saferLeave) + "出門</strong></div>";
+          }
+          return html;
+        }
+        function updatePlanner(nowMs) {
+          if (!plannerState) return;
+          var c = computePlanner(nowMs);
+          document.getElementById("pl-day-tag").hidden = plannerState.offset !== 1;
+          var apptLabel = (plannerState.offset === 1
+              ? "<span class='pl-day-tag'>聽日</span>" : "") +
+            fmtClock(c.apptMs) + c.station[1] + "站";
+          var summary, result;
+          if (!c.pick) {
+            summary = apptLabel + " · <span class='late'>冇車</span>";
+            result = "<div class='pl-timeline'><span class='late'>冇車</span></div>";
+          } else if (c.status === "late") {
+            summary = apptLabel + " · <span class='late'>趕唔切</span>";
+            result = plannerTimeline(c, nowMs);
+          } else {
+            summary = apptLabel + " → <strong>" + fmtClock(c.leave) + "出門</strong>";
+            result = plannerTimeline(c, nowMs);
+          }
+          var cache = summary + "|" + result;
+          if (cache !== plannerCache) {
+            plannerCache = cache;
+            document.getElementById("planner-summary").innerHTML = summary;
+            document.getElementById("pl-result").innerHTML = result;
+          }
+          var href = "https://www.google.com/maps/dir/?api=1&origin=" +
+            encodeURIComponent("天鑽 大埔") + "&destination=" +
+            encodeURIComponent(c.station[1] + "站") + "&travelmode=transit";
+          var mapsBtn = document.getElementById("pl-maps");
+          if (mapsBtn.getAttribute("href") !== href) mapsBtn.setAttribute("href", href);
+          fetchMtrLive();
+        }
+        // Live next trains from Tai Po Market (data.gov.hk), shown only
+        // while the planner is open. Any failure stays silent.
+        function fetchMtrLive() {
+          if (!plannerOpen || mtrLiveBusy || !window.fetch) return;
+          if (Date.now() - mtrLiveLast < 55000) return;
+          var code = plannerState.station;
+          var liveEl = document.getElementById("pl-live");
+          if (code === "TAP") { liveEl.textContent = ""; return; }
+          mtrLiveBusy = true;
+          mtrLiveLast = Date.now();
+          var north = !!NORTHBOUND[code];
+          fetch("https://rt.data.gov.hk/v1/transport/mtr/getSchedule.php?line=EAL&sta=TAP")
+            .then(function (r) { return r.json(); })
+            .then(function (json) {
+              var trains = json && json.data && json.data["EAL-TAP"] &&
+                json.data["EAL-TAP"][north ? "UP" : "DOWN"];
+              if (!trains || !trains.length) { liveEl.textContent = ""; return; }
+              var shown = trains.filter(function (t) {
+                return t.valid === "Y" && +t.ttnt <= 90;
+              }).slice(0, 3);
+              if (!shown.length) { liveEl.textContent = ""; return; }
+              liveEl.textContent = "大埔墟港鐵 " + shown.map(function (t) {
+                  var clock = String(t.time || "").slice(11, 16);
+                  return clock + "（" + (+t.ttnt <= 1 ? "即開" : t.ttnt + "分") + "）";
+                }).join(" · ");
+            })
+            .catch(function () { liveEl.textContent = ""; })
+            .then(function () { mtrLiveBusy = false; });
+        }
+        function syncPlannerInputs() {
+          document.getElementById("pl-time").value =
+            pad(Math.floor(toMin(plannerState.time) / 60)) + ":" +
+            pad(toMin(plannerState.time) % 60);
+          document.getElementById("pl-station-input").value =
+            (MTR_BY_CODE[plannerState.station] || MTR_BY_CODE.ADM)[1] + "站";
+          document.querySelectorAll("#pl-buffer-chips .pl-chip").forEach(function (chip) {
+            chip.setAttribute("aria-pressed",
+              +chip.getAttribute("data-buffer") === plannerState.buffer ? "true" : "false");
+          });
+          document.querySelectorAll(".segmented[data-group='planner-scenario'] button")
+            .forEach(function (b) {
+              b.setAttribute("aria-pressed",
+                b.getAttribute("data-pl-scenario") === plannerState.scenario ? "true" : "false");
+            });
+          ["walkTo", "walkAfter"].forEach(function (k) {
+            document.getElementById("pl-val-" + k).textContent =
+              plannerState[k] + "分";
+          });
+          document.querySelectorAll("#pl-chips .pl-chip").forEach(function (chip) {
+            chip.setAttribute("aria-pressed",
+              chip.getAttribute("data-station") === plannerState.station ? "true" : "false");
+          });
+        }
+        function setPlannerStation(code) {
+          if (!MTR_BY_CODE[code]) return;
+          plannerState.station = code;
+          mtrLiveLast = 0;
+          document.getElementById("pl-live").textContent = "";
+          savePlanner(); syncPlannerInputs(); updatePlanner(hkNow());
+        }
+        function renderStationList(filter) {
+          var list = document.getElementById("pl-station-list");
+          var q = (filter || "").trim().toLowerCase().replace(/站$/, "");
+          var matches = MTR_STATIONS.filter(function (s) {
+            return !q || s[1].indexOf(q) >= 0 ||
+              s[2].toLowerCase().indexOf(q) >= 0 ||
+              s[0].toLowerCase() === q;
+          }).slice().sort(function (a, b) { return a[3] - b[3]; });
+          list.innerHTML = matches.length ? matches.map(function (s) {
+            return "<button type='button' class='pl-station-item" +
+              (s[0] === plannerState.station ? " current" : "") +
+              "' data-station='" + s[0] + "'><span>" + s[1] + "站</span>" +
+              "<span class='en'>" + s[2] + "</span>" +
+              "<span class='mins num'>約" + s[3] + "分</span></button>";
+          }).join("") : "<div class='pl-station-empty'>冇呢站</div>";
+          list.hidden = false;
+          list.querySelectorAll(".pl-station-item").forEach(function (item) {
+            item.addEventListener("mousedown", function (ev) {
+              ev.preventDefault();
+              setPlannerStation(item.getAttribute("data-station"));
+              list.hidden = true;
+            });
+          });
+        }
+        function initPlanner() {
+          loadPlanner();
+          var chips = document.getElementById("pl-chips");
+          chips.innerHTML = ["ADM", "TST", "MOK", "SHT", "KOT", "HUH"].map(function (code) {
+            return "<button type='button' class='pl-chip' data-station='" + code +
+              "' aria-pressed='false'>" + MTR_BY_CODE[code][1] + "</button>";
+          }).join("");
+          chips.querySelectorAll(".pl-chip").forEach(function (chip) {
+            chip.addEventListener("click", function () {
+              setPlannerStation(chip.getAttribute("data-station"));
+            });
+          });
+          var toggle = document.getElementById("planner-toggle");
+          toggle.addEventListener("click", function () {
+            plannerOpen = !plannerOpen;
+            document.getElementById("planner-body").hidden = !plannerOpen;
+            toggle.setAttribute("aria-expanded", plannerOpen ? "true" : "false");
+            document.getElementById("planner-chev").textContent =
+              plannerOpen ? "▴" : "▾";
+            if (plannerOpen) { mtrLiveLast = 0; updatePlanner(hkNow()); }
+          });
+          var bufferChips = document.getElementById("pl-buffer-chips");
+          bufferChips.innerHTML = [0, 5, 10, 15, 20, 30].map(function (m) {
+            return "<button type='button' class='pl-chip' data-buffer='" + m +
+              "' aria-pressed='false'>" + m + "分</button>";
+          }).join("");
+          bufferChips.querySelectorAll(".pl-chip").forEach(function (chip) {
+            chip.addEventListener("click", function () {
+              plannerState.buffer = +chip.getAttribute("data-buffer");
+              savePlanner(); syncPlannerInputs(); updatePlanner(hkNow());
+            });
+          });
+          wireSegmented("planner-scenario", function (btn) {
+            plannerState.scenario = btn.getAttribute("data-pl-scenario");
+            savePlanner();
+          });
+          document.getElementById("pl-time").addEventListener("change", function (ev) {
+            if (/^\d{1,2}:\d{2}$/.test(ev.target.value)) {
+              plannerState.time = ev.target.value;
+              savePlanner(); updatePlanner(hkNow());
+            }
+          });
+          document.querySelectorAll("[data-pl-step]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var parts = btn.getAttribute("data-pl-step").split(":");
+              var ranges = { walkTo: [0, 30], walkAfter: [0, 30] };
+              var k = parts[0];
+              plannerState[k] = clampNum(plannerState[k] + (+parts[1]),
+                ranges[k][0], ranges[k][1], plannerState[k]);
+              savePlanner(); syncPlannerInputs(); updatePlanner(hkNow());
+            });
+          });
+          var stationInput = document.getElementById("pl-station-input");
+          var stationList = document.getElementById("pl-station-list");
+          stationInput.addEventListener("focus", function () {
+            stationInput.select();
+            renderStationList("");
+          });
+          stationInput.addEventListener("input", function () {
+            renderStationList(stationInput.value);
+          });
+          stationInput.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter") {
+              var first = stationList.querySelector(".pl-station-item");
+              if (first) {
+                setPlannerStation(first.getAttribute("data-station"));
+                stationList.hidden = true;
+                stationInput.blur();
+              }
+            } else if (ev.key === "Escape") {
+              stationList.hidden = true;
+              syncPlannerInputs();
+            }
+          });
+          stationInput.addEventListener("blur", function () {
+            window.setTimeout(function () {
+              stationList.hidden = true;
+              syncPlannerInputs();
+            }, 150);
+          });
+          syncPlannerInputs();
+        }
+        initPlanner();
+
         var resetBtn = document.getElementById("reset-default");
         if (resetBtn) {
           resetBtn.addEventListener("click", function () {
