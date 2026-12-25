@@ -1,0 +1,1422 @@
+<!doctype html>
+<html lang="zh-HK">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="天鑽巴士" />
+    <link rel="icon" href="data:," />
+    <title>天鑽穿梭巴士 ABC線</title>
+    <script id="hatch-space-target">
+      (() => {
+        const params = new URLSearchParams(location.hash.slice(1));
+        const root = document.documentElement;
+        const target = params.get("hatch_target");
+        if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+        const widget = params.get("hatch_view") === "widget";
+        root.dataset.hatchView = widget ? "widget" : "app";
+        if (widget) {
+          root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+          root.dataset.hatchInstance = params.get("hatch_instance") || "";
+          const sizes = ["small", "medium", "large", "watch", "watch_round"];
+          root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+          const style = document.createElement("style");
+          style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+          document.head.prepend(style);
+        }
+      })();
+    </script>
+    <script id="theme-init">
+      (() => {
+        var pref = "auto";
+        try {
+          var saved = window.localStorage.getItem("regent-shuttle-theme-v1");
+          if (saved === "auto" || saved === "light" || saved === "dark") pref = saved;
+        } catch (e) { /* storage unavailable: follow system */ }
+        var effective = pref === "auto"
+          ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+          : pref;
+        document.documentElement.dataset.themePref = pref;
+        document.documentElement.dataset.theme = effective;
+      })();
+    </script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef3f1;
+        --surface: #ffffff;
+        --surface-2: #e3ede8;
+        --ink: #12211c;
+        --muted: #5a6d65;
+        --line: #cfddd5;
+        --accent: #0b7a5c;
+        --accent-ink: #ffffff;
+        --accent-soft: #d9efe5;
+        --a-line: #1d6fb8;
+        --a-line-ink: #ffffff;
+        --a-line-soft: #e1eef9;
+        --c-line: #b26a00;
+        --c-line-ink: #ffffff;
+        --c-line-soft: #fbeed3;
+        --amber: #b45309;
+        --amber-soft: #fdeeda;
+        --red: #b42318;
+        --red-soft: #fdecea;
+        --past: #9db3a9;
+        --shadow: 0 10px 30px rgba(18, 60, 46, 0.10);
+      }
+      :root[data-theme="light"] { color-scheme: light; }
+      :root[data-theme="dark"] {
+          color-scheme: dark;
+          --bg: #0d1512;
+          --surface: #16211c;
+          --surface-2: #1d2c25;
+          --ink: #ecf4f0;
+          --muted: #9db3a9;
+          --line: #2a3d34;
+          --accent: #2fbf94;
+          --accent-ink: #06231a;
+          --accent-soft: #14352a;
+          --a-line: #7db8e8;
+          --a-line-ink: #0a2438;
+          --a-line-soft: #17334a;
+          --c-line: #f0b35e;
+          --c-line-ink: #3a2403;
+          --c-line-soft: #3d2c10;
+          --amber: #f5b26b;
+          --amber-soft: #3a2a16;
+          --red: #ff9d94;
+          --red-soft: #3d1d1a;
+          --past: #5f756a;
+          --shadow: none;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "PingFang HK", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .num { font-variant-numeric: tabular-nums; }
+
+      /* ---------- app ---------- */
+      .app { max-width: 980px; margin: 0 auto; padding: 10px 12px 28px; }
+      .statusbar {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+        margin-bottom: 6px; white-space: nowrap;
+      }
+      .segmented.theme-toggle {
+        margin-left: auto; flex: none; width: auto;
+        border: 1px solid var(--line); border-radius: 999px; padding: 2px;
+      }
+      .segmented.theme-toggle button {
+        min-height: 24px; font-size: 11.5px; padding: 2px 8px; border-radius: 999px;
+      }
+      @media (max-width: 430px) {
+        .clock { font-size: 11.5px; }
+        .clock strong { font-size: 12.5px; }
+        .pill { padding: 2px 6px; font-size: 11.5px; }
+        .segmented.theme-toggle button { padding: 2px 6px; }
+      }
+      .clock { font-size: 12.5px; color: var(--muted); }
+      .clock strong { color: var(--ink); font-size: 13.5px; font-weight: 600; }
+      .pill {
+        display: inline-flex; align-items: center; gap: 4px; flex: none;
+        padding: 2px 8px; border-radius: 999px;
+        font-size: 12px; font-weight: 600;
+        background: var(--accent-soft); color: var(--accent);
+      }
+      .pill.holiday { background: var(--amber-soft); color: var(--amber); }
+      .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+      .layout { display: grid; gap: 16px; }
+      @media (min-width: 820px) {
+        .app { padding: 20px 24px 40px; }
+        .layout { grid-template-columns: 1.15fr 1fr; align-items: start; }
+      }
+
+      .hero {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 18px; padding: 14px 16px 12px; box-shadow: var(--shadow);
+      }
+      .route-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      /* Hero route logo only (above the next-bus time) — deliberately
+         large; following-bus rows keep the small .line-tag. */
+      .route-badge {
+        display: inline-flex; align-items: baseline; justify-content: center; gap: 2px;
+        background: var(--accent); color: var(--accent-ink);
+        font-weight: 800; font-size: 19px; line-height: 1;
+        min-width: 84px; padding: 9px 16px 10px; border-radius: 14px;
+        letter-spacing: 0.02em;
+      }
+      .route-badge .route-letter { font-size: 34px; font-weight: 800; line-height: 0.95; }
+      .route-badge.line-a { background: var(--a-line); color: var(--a-line-ink); }
+      .route-badge.line-c { background: var(--c-line); color: var(--c-line-ink); }
+      .route-text { font-size: 15px; font-weight: 600; }
+      .route-text .arrow { color: var(--muted); margin: 0 4px; }
+      .hero-label { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+      .hero-time {
+        font-size: clamp(52px, 15vw, 72px); line-height: 1.02; font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .hero-count { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+      .count-main { font-size: 21px; font-weight: 700; color: var(--accent); }
+      .count-main.soon { color: var(--amber); }
+      .count-main.urgent { color: var(--red); }
+      .count-sub { font-size: 13.5px; color: var(--muted); }
+      .hero-meta { margin-top: 9px; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+      .hero-meta strong { color: var(--ink); font-weight: 600; }
+      .tag-special {
+        display: inline-block; background: var(--amber-soft); color: var(--amber);
+        font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+        vertical-align: 2px; margin-left: 6px;
+      }
+      .tag-last { background: var(--red-soft); color: var(--red); }
+      .dir-tag {
+        display: inline-block; background: var(--accent-soft); color: var(--accent);
+        font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      }
+      .hero-time .approx { font-size: 0.36em; font-weight: 600; color: var(--muted); margin-right: 0.12em; }
+      .hero-alert {
+        display: none; margin-top: 14px; padding: 11px 14px; border-radius: 12px;
+        background: var(--red-soft); color: var(--red);
+        font-size: 15px; font-weight: 600; line-height: 1.5;
+      }
+      .hero-alert.show { display: block; }
+      /* timetable colour-block dots */
+      .blk-dot {
+        display: inline-block; width: 11px; height: 11px; border-radius: 3px;
+        margin-right: 7px; vertical-align: -1px; flex: none;
+        border: 1px solid rgba(0,0,0,0.22);
+      }
+      .blk-blue { background: #8fc1e3; }
+      .blk-pink { background: #f2b8a2; }
+      .blk-green { background: #a8d5a2; }
+      .blk-yellow { background: #f5e27a; }
+      .blk-orange { background: #f7b733; }
+      .blk-purple { background: #e14ec9; }
+      .hero-stops {
+        display: flex; align-items: flex-start; gap: 2px;
+        margin-top: 10px; padding: 8px 11px; border-radius: 10px;
+        background: var(--surface-2); font-size: 14px; font-weight: 600; line-height: 1.55;
+      }
+      .hero-stops .blk-dot { margin-top: 5px; }
+      .next-row .stops {
+        flex-basis: 100%; font-size: 12.5px; color: var(--muted); line-height: 1.4;
+      }
+      .blk-badge {
+        display: inline-block; flex: none; margin-left: auto;
+        font-size: 11px; font-weight: 700; line-height: 1.5;
+        padding: 0 6px; border: 1px solid currentColor; border-radius: 999px;
+        white-space: nowrap; background: var(--surface);
+      }
+      .blk-badge.blue { color: #2f6f9f; }
+      .blk-badge.pink { color: #b0522f; }
+      .blk-badge.green { color: #35702e; }
+      .blk-badge.yellow { color: #846a00; }
+      .blk-badge.orange { color: #9c5700; }
+      .blk-badge.purple { color: #a02090; }
+      html[data-theme="dark"] .blk-badge.blue { color: #8fc1e3; }
+      html[data-theme="dark"] .blk-badge.pink { color: #f2b8a2; }
+      html[data-theme="dark"] .blk-badge.green { color: #a8d5a2; }
+      html[data-theme="dark"] .blk-badge.yellow { color: #f5e27a; }
+      html[data-theme="dark"] .blk-badge.orange { color: #f7b733; }
+      html[data-theme="dark"] .blk-badge.purple { color: #f08ad8; }
+      .chip-head { display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
+      .chip.past .blk-badge { opacity: 0.55; }
+      .next-row { position: relative; padding-right: 56px; }
+      .next-row .blk-badge { position: absolute; top: 6px; right: 8px; margin-left: 0; }
+      .hero-stops { justify-content: space-between; align-items: center; }
+      .block-legend {
+        display: flex; flex-wrap: wrap; gap: 6px 16px;
+        font-size: 13.5px; color: var(--muted); margin: -6px 0 14px; line-height: 1.6;
+      }
+
+      .line-tag {
+        display: inline-block; font-size: 12px; font-weight: 700;
+        padding: 1px 8px; border-radius: 999px; vertical-align: 2px; white-space: nowrap;
+      }
+      .line-tag.a { background: var(--a-line-soft); color: var(--a-line); }
+      .line-tag.b { background: var(--accent-soft); color: var(--accent); }
+      .line-tag.c { background: var(--c-line-soft); color: var(--c-line); }
+      .chip.next .line-tag { background: rgba(255,255,255,0.28); color: inherit; }
+      .chip.past .line-tag { background: transparent; color: var(--past); }
+
+      .following { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+      .following h2, .list-card h2, .c-card h2 { font-size: 13.5px; font-weight: 600; margin: 0 0 8px; color: var(--muted); }
+      .next-rows { display: grid; gap: 6px; }
+      .next-row {
+        display: flex; align-items: baseline; gap: 2px 8px; flex-wrap: wrap;
+        background: var(--surface-2); border-radius: 10px; padding: 6px 11px;
+      }
+      .next-row .t { font-size: 18px; font-weight: 700; min-width: 64px; }
+      .next-row .in { font-size: 13px; color: var(--muted); }
+      .next-row .day { margin-left: auto; font-size: 13px; color: var(--amber); font-weight: 600; }
+
+      .side { display: grid; gap: 16px; }
+      .toggle-card, .list-card, .c-card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 24px; padding: 18px 20px; box-shadow: var(--shadow);
+      }
+      .toggle-card h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; color: var(--muted); }
+      .route-card { margin-bottom: 16px; }
+      .segmented.cols-4 { grid-template-columns: repeat(4, 1fr); }
+      .segmented.cols-4 button { font-size: 13.5px; min-height: 32px; }
+      .line-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
+      .line-dot.a { background: var(--a-line); }
+      .line-dot.b { background: var(--accent); }
+      .line-dot.c { background: var(--c-line); }
+      .caveat-box { background: var(--amber-soft); color: var(--amber); border-radius: 12px; padding: 14px 16px; font-size: 15px; font-weight: 600; line-height: 1.65; }
+      .segmented {
+        display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px;
+        background: var(--surface-2); border-radius: 10px; padding: 3px;
+      }
+      .segmented button {
+        appearance: none; border: 0; background: transparent; color: var(--muted);
+        font: inherit; font-size: 13.5px; font-weight: 600;
+        min-height: 32px; border-radius: 8px; cursor: pointer; padding: 4px 2px;
+      }
+      .segmented button[aria-pressed="true"] {
+        background: var(--surface); color: var(--ink);
+        box-shadow: 0 1px 5px rgba(0,0,0,0.14);
+      }
+      .toggle-note { display: none; }
+
+      .c-next { margin: 0 0 12px; font-size: 15px; line-height: 1.55; }
+      .c-next strong { font-size: 19px; font-weight: 700; }
+      .c-next .in { color: var(--accent); font-weight: 700; }
+      .c-note { margin: 12px 2px 0; font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+      .list-card { margin-top: 16px; }
+      .legend {
+        display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+        font-size: 14px; color: var(--muted); margin-bottom: 14px;
+      }
+      .hour-rows { display: grid; gap: 12px; }
+      .hour-row { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; }
+      .hour-label {
+        font-size: 14px; font-weight: 700; color: var(--muted);
+        text-align: right; padding-top: 11px;
+      }
+      .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 8px; }
+      .chips.with-line { grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); }
+      .chip {
+        text-align: left; padding: 9px 11px; border-radius: 12px;
+        background: var(--surface-2); font-size: 16.5px; font-weight: 600;
+        position: relative;
+      }
+      .chip .line-tag { margin-left: 5px; }
+      .chip .chip-stops {
+        display: block; margin-top: 3px; font-size: 12.5px; font-weight: 500;
+        color: var(--muted); line-height: 1.45; white-space: normal;
+      }
+      .chip .chip-stops .blk-dot { width: 9px; height: 9px; margin-right: 5px; }
+      .chip.next .chip-stops { color: inherit; opacity: 0.92; }
+      .chip.past { color: var(--past); }
+      .chip.past .chip-time { text-decoration: line-through; text-decoration-thickness: 1px; }
+      .chip.past .chip-stops { color: var(--past); }
+      @media (max-width: 640px) {
+        .hour-row { grid-template-columns: 1fr; gap: 6px; }
+        .hour-label { text-align: left; padding-top: 4px; }
+        .chips, .chips.with-line { grid-template-columns: repeat(2, 1fr); }
+        .chip { padding: 8px 9px; font-size: 16px; }
+      }
+      .chip.next {
+        background: var(--accent); color: var(--accent-ink);
+        box-shadow: 0 4px 14px rgba(11, 122, 92, 0.35);
+      }
+      .chip.next.line-a {
+        background: var(--a-line); color: var(--a-line-ink);
+        box-shadow: 0 4px 14px rgba(29, 111, 184, 0.35);
+      }
+      .chip.next.line-c {
+        background: var(--c-line); color: var(--c-line-ink);
+        box-shadow: 0 4px 14px rgba(178, 106, 0, 0.35);
+      }
+      .chip .star { color: var(--amber); font-size: 13px; vertical-align: super; }
+      .chip.next .star { color: inherit; }
+      .chip .chip-sub { display: block; font-size: 11px; font-weight: 700; color: var(--red); margin-top: 1px; }
+      .chip.next .chip-sub { color: inherit; }
+      .chip.past .chip-sub { color: var(--past); }
+      .list-note { margin: 14px 2px 0; font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+      .app { max-width: 760px; }
+      .controls {
+        margin-bottom: 8px; background: transparent; border: 0;
+        box-shadow: none; padding: 0; border-radius: 0;
+      }
+      .toggle-row { display: flex; gap: 6px; }
+      .toggle-row .segmented { flex: 1; min-width: 0; }
+      .toggle-row .segmented.cols-4 { flex: 1.35; }
+      .default-row {
+        display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
+        margin-top: 5px; font-size: 11.5px; color: var(--muted); white-space: nowrap;
+      }
+      .default-row .saved { font-weight: 600; color: var(--accent); }
+      .reset-btn {
+        appearance: none; border: 1px solid var(--line); background: var(--surface-2);
+        color: var(--ink); font: inherit; font-size: 11.5px; font-weight: 600;
+        padding: 1px 8px; border-radius: 999px; cursor: pointer; min-height: 22px; flex: none;
+      }
+      .tower-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+      /* Tiny place label shown only when location picked the direction. */
+      .geo-indicator {
+        margin-top: 4px; text-align: right;
+        font-size: 11px; line-height: 1.3; color: var(--muted);
+      }
+      .tower-label { font-size: 12.5px; font-weight: 700; color: var(--muted); flex: none; }
+      .toggle-row { align-items: center; }
+      .route-label { font-size: 12px; }
+      .tower-row .segmented { flex: 1; min-width: 0; }
+      .stop-hl {
+        background: var(--accent-soft); color: var(--accent);
+        font-weight: 800; padding: 0 4px; border-radius: 5px;
+      }
+      .chip.next .stop-hl { background: rgba(255,255,255,0.30); color: inherit; }
+      details.later {
+        margin-top: 14px; background: var(--surface); border: 1px solid var(--line);
+        border-radius: 20px; padding: 4px 20px; box-shadow: var(--shadow);
+      }
+      details.later summary {
+        cursor: pointer; font-size: 16px; font-weight: 700; padding: 14px 0;
+        list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      }
+      details.later summary::-webkit-details-marker { display: none; }
+      details.later summary .chev { color: var(--muted); font-size: 14px; font-weight: 600; }
+      details.later[open] summary .chev::after { content: "收起"; }
+      details.later:not([open]) summary .chev::after { content: "展開"; }
+      details.later .later-body { padding-bottom: 18px; }
+      .notes { margin-top: 16px; font-size: 13.5px; color: var(--muted); line-height: 1.7; padding: 0 4px; }
+      .notes p { margin: 0 0 4px; }
+
+      /* ---------- minimal: one hero, almost no words ---------- */
+      .app { max-width: 560px; padding: 14px 14px 32px; }
+      .statusbar { margin-bottom: 8px; }
+      .clock { font-size: 13px; }
+      .pill { font-size: 12px; padding: 2px 9px; }
+      .controls { margin-bottom: 12px; }
+      .toggle-row { gap: 6px; }
+      .toggle-row .segmented { flex: 1.15; }
+      .toggle-row .segmented.dir-seg { flex: 1; }
+      .segmented button { min-height: 34px; font-size: 14px; }
+      .tower-row { margin-top: 6px; gap: 6px; }
+      .reset-btn {
+        width: 40px; min-height: 34px; padding: 0; border-radius: 10px;
+        font-size: 17px; line-height: 1;
+      }
+      .hero {
+        position: relative; text-align: center;
+        border-radius: 28px; padding: 30px 18px 18px;
+      }
+      .hero-corner { position: absolute; top: 14px; right: 14px; }
+      .hero-corner .blk-badge { margin-left: 0; }
+      .route-line { justify-content: center; }
+      .route-badge {
+        min-width: 124px; padding: 14px 30px 16px; border-radius: 20px;
+        font-size: 24px;
+      }
+      .route-badge .route-letter { font-size: 58px; }
+      .route-text { display: block; margin-top: 16px; font-size: 15px; font-weight: 600; color: var(--muted); }
+      .route-text .arrow { margin: 0 6px; }
+      .hero-time { font-size: clamp(78px, 22vw, 108px); margin-top: 2px; }
+      .tag-special { font-size: 12px; padding: 2px 8px; vertical-align: 0.55em; }
+      .hero-count { justify-content: center; margin-top: 2px; }
+      .count-main { font-size: 34px; }
+      /* C return: the time is the 天鑽 departure, not a boarding time,
+         so the countdown is labelled as such and set smaller to fit. */
+      .count-main.c-return { font-size: 25px; color: var(--c-line); }
+      .hero-arrival { margin-top: 3px; font-size: 13px; color: var(--muted); }
+      .hero-arrival:empty { display: none; }
+      .hero-stops {
+        display: inline-flex; align-items: center; justify-content: center;
+        margin-top: 18px; padding: 9px 18px; border-radius: 999px;
+        font-size: 17px; white-space: nowrap;
+      }
+      .hero-stops .blk-dot { margin-top: 0; }
+      .hero-alert { margin-top: 12px; padding: 8px 12px; font-size: 14px; }
+      .following { margin-top: 24px; text-align: left; }
+      .next-rows { gap: 6px; }
+      .next-row {
+        flex-wrap: nowrap; align-items: center; gap: 8px;
+        padding: 10px 12px; border-radius: 12px;
+      }
+      .next-row .t { font-size: 19px; min-width: 60px; }
+      .next-row .in { font-size: 13px; white-space: nowrap; }
+      .next-row .last-tag { font-size: 11px; font-weight: 700; color: var(--red); white-space: nowrap; }
+      .next-row .in.c-note { color: var(--c-line); font-weight: 700; }
+      /* C return rows carry the 天鑽開出·大埔墟候車 label, so the stop
+         chain drops to its own line instead of overflowing on phones. */
+      .next-row.c-return { flex-wrap: wrap; }
+      .next-row.c-return .stops {
+        flex-basis: 100%; margin-left: 0; padding-left: 32px;
+      }
+      .chip .chip-c-note {
+        display: block; margin-top: 2px; font-size: 11.5px; font-weight: 700;
+        color: var(--c-line); line-height: 1.4; white-space: nowrap;
+      }
+      .chip.next .chip-c-note { color: inherit; }
+      .next-row .stops {
+        flex-basis: auto; margin-left: auto; white-space: nowrap;
+        font-size: 13px; color: var(--ink); font-weight: 600;
+      }
+      .next-row .stops .blk-dot { width: 9px; height: 9px; margin-right: 5px; }
+      .line-tag {
+        width: 24px; text-align: center; padding: 2px 0;
+        border-radius: 8px; font-size: 13px; vertical-align: 0;
+      }
+      details.later { margin-top: 12px; border-radius: 20px; padding: 2px 16px; }
+      details.later summary { font-size: 15px; padding: 13px 0; }
+      details.later .later-body { padding-bottom: 16px; }
+      .chip .chip-sub { display: inline; margin-left: 6px; font-size: 11px; }
+      @media (max-width: 430px) {
+        .next-row { gap: 6px; padding: 9px 10px; }
+        .next-row .t { min-width: 54px; font-size: 18px; }
+        .next-row .stops { font-size: 12.5px; }
+        .hero-stops { font-size: 15.5px; padding: 8px 14px; }
+      }
+
+      /* ---------- widget: next two buses only ---------- */
+      .widget { display: none; }
+      html[data-hatch-view="widget"] .app { display: none; }
+      html[data-hatch-view="widget"] body { padding-bottom: 0; }
+      html[data-hatch-view="widget"] .widget {
+        display: flex; flex-direction: column; justify-content: center;
+        height: 100vh; height: 100dvh; overflow: hidden;
+        padding: 14px 24px 10px; gap: 3px; color: var(--ink);
+      }
+      .w-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+      .w-logo {
+        display: inline-flex; align-items: baseline; justify-content: center; gap: 2px;
+        flex: none; background: var(--accent); color: var(--accent-ink);
+        font-size: 15px; font-weight: 800; line-height: 1;
+        padding: 5px 13px 6px; border-radius: 12px;
+      }
+      .w-logo-letter { font-size: 23px; font-weight: 800; line-height: 0.95; }
+      .w-logo.line-a { background: var(--a-line); color: var(--a-line-ink); }
+      .w-logo.line-c { background: var(--c-line); color: var(--c-line-ink); }
+      .w-label {
+        font-size: 13px; font-weight: 600; color: var(--muted);
+        white-space: nowrap; min-width: 0;
+      }
+      .w-main { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+      .w-time { font-size: 42px; line-height: 1.05; font-weight: 700; white-space: nowrap; }
+      .w-approx { font-size: 0.42em; font-weight: 600; color: var(--muted); margin-right: 0.1em; }
+      .w-count {
+        font-size: 23px; line-height: 1.15; font-weight: 800;
+        color: var(--accent); white-space: nowrap;
+      }
+      .w-count.soon { color: var(--amber); }
+      .w-count.urgent { color: var(--red); }
+      .w-count.c-return { color: var(--c-line); font-size: 19px; }
+      .w-second .in.c-note { color: var(--c-line); font-weight: 800; }
+      .w-last { font-size: 12px; font-weight: 800; color: var(--red); margin-left: 6px; }
+      .w-stops {
+        align-self: flex-start; white-space: nowrap;
+        background: var(--surface-2); border-radius: 999px;
+        padding: 4px 12px; font-size: 14.5px; font-weight: 650; line-height: 1.35;
+      }
+      .w-second {
+        display: flex; align-items: center; gap: 7px; flex-wrap: nowrap;
+        margin-top: 5px; padding-top: 8px; border-top: 1px solid var(--line);
+        white-space: nowrap; min-width: 0;
+      }
+      .w2-logo {
+        flex: none; width: 25px; text-align: center;
+        font-size: 14px; font-weight: 800; line-height: 1.35;
+        padding: 1px 0; border-radius: 8px;
+        background: var(--accent-soft); color: var(--accent);
+      }
+      .w2-logo.line-a { background: var(--a-line-soft); color: var(--a-line); }
+      .w2-logo.line-c { background: var(--c-line-soft); color: var(--c-line); }
+      .w-second .t { font-size: 18px; font-weight: 700; }
+      .w-second .in { font-size: 13px; font-weight: 600; color: var(--muted); }
+      .w-second .last-tag { font-size: 11px; font-weight: 800; color: var(--red); }
+      .w-second .stops {
+        margin-left: auto; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+      }
+      .w-second .stops .blk-dot { width: 9px; height: 9px; margin-right: 5px; }
+
+      /* large: next bus fills the tile, second bus one clear line */
+      html[data-hatch-size="large"] .widget { padding: 20px 28px 16px; gap: 7px; }
+      html[data-hatch-size="large"] .w-logo { font-size: 19px; padding: 9px 19px 10px; border-radius: 16px; }
+      html[data-hatch-size="large"] .w-logo-letter { font-size: 36px; }
+      html[data-hatch-size="large"] .w-label { font-size: 15px; }
+      html[data-hatch-size="large"] .w-main { flex-direction: column; align-items: flex-start; gap: 0; }
+      html[data-hatch-size="large"] .w-time { font-size: 78px; line-height: 1.04; }
+      html[data-hatch-size="large"] .w-count { font-size: 34px; }
+      html[data-hatch-size="large"] .w-last { font-size: 14px; }
+      html[data-hatch-size="large"] .w-stops { font-size: 17.5px; padding: 7px 16px; margin-top: 4px; }
+      html[data-hatch-size="large"] .w-second {
+        flex-wrap: wrap; margin-top: 10px; padding-top: 14px; gap: 6px;
+      }
+      html[data-hatch-size="large"] .w2-logo { width: 28px; font-size: 15px; border-radius: 9px; }
+      html[data-hatch-size="large"] .w-second .t { font-size: 20px; }
+      html[data-hatch-size="large"] .w-second .in { font-size: 13.5px; }
+      html[data-hatch-size="large"] .w-second .stops { font-size: 13px; }
+
+      /* small / watch: same two buses, compressed; second bus wraps
+         its stop chain onto its own line so nothing is clipped */
+      html[data-hatch-size="small"] .widget,
+      html[data-hatch-size="watch"] .widget { padding: 16px 24px 12px; gap: 2px; }
+      html[data-hatch-size="small"] .w-head,
+      html[data-hatch-size="watch"] .w-head { gap: 7px; }
+      html[data-hatch-size="small"] .w-logo,
+      html[data-hatch-size="watch"] .w-logo {
+        width: 27px; padding: 3px 0 4px; border-radius: 9px;
+      }
+      html[data-hatch-size="small"] .w-logo-letter,
+      html[data-hatch-size="watch"] .w-logo-letter { font-size: 18px; }
+      html[data-hatch-size="small"] .w-logo-suffix,
+      html[data-hatch-size="watch"] .w-logo-suffix { display: none; }
+      html[data-hatch-size="small"] .w-label,
+      html[data-hatch-size="watch"] .w-label { font-size: 11.5px; }
+      html[data-hatch-size="small"] .w-main,
+      html[data-hatch-size="watch"] .w-main { flex-direction: column; align-items: flex-start; gap: 0; }
+      html[data-hatch-size="small"] .w-time,
+      html[data-hatch-size="watch"] .w-time { font-size: 32px; line-height: 1.03; }
+      html[data-hatch-size="small"] .w-count,
+      html[data-hatch-size="watch"] .w-count { font-size: 19px; line-height: 1.1; }
+      html[data-hatch-size="small"] .w-last,
+      html[data-hatch-size="watch"] .w-last { font-size: 11px; margin-left: 4px; }
+      html[data-hatch-size="small"] .w-stops,
+      html[data-hatch-size="watch"] .w-stops {
+        background: transparent; padding: 0; font-size: 12.5px; line-height: 1.35;
+      }
+      html[data-hatch-size="small"] .w-second,
+      html[data-hatch-size="watch"] .w-second {
+        flex-wrap: wrap; gap: 0 6px; margin-top: 2px; padding-top: 6px;
+      }
+      html[data-hatch-size="small"] .w2-logo,
+      html[data-hatch-size="watch"] .w2-logo { width: 21px; font-size: 12px; border-radius: 7px; }
+      html[data-hatch-size="small"] .w-second .t,
+      html[data-hatch-size="watch"] .w-second .t { font-size: 15px; line-height: 1.1; }
+      html[data-hatch-size="small"] .w-second .in,
+      html[data-hatch-size="watch"] .w-second .in { font-size: 12px; }
+      html[data-hatch-size="small"] .w-second .stops,
+      html[data-hatch-size="watch"] .w-second .stops {
+        flex-basis: 100%; margin-left: 0; font-size: 11.5px; line-height: 1.3;
+      }
+
+      /* round watch: centred inside the circle, second bus time only */
+      html[data-hatch-size="watch_round"] .widget {
+        padding: 30px 36px; gap: 2px; align-items: center; text-align: center;
+      }
+      html[data-hatch-size="watch_round"] .w-head { gap: 6px; }
+      html[data-hatch-size="watch_round"] .w-logo { width: 24px; padding: 2px 0 3px; border-radius: 8px; }
+      html[data-hatch-size="watch_round"] .w-logo-letter { font-size: 16px; }
+      html[data-hatch-size="watch_round"] .w-logo-suffix { display: none; }
+      html[data-hatch-size="watch_round"] .w-label { font-size: 10.5px; }
+      html[data-hatch-size="watch_round"] .w-main { flex-direction: column; align-items: center; gap: 0; }
+      html[data-hatch-size="watch_round"] .w-time { font-size: 28px; line-height: 1.03; }
+      html[data-hatch-size="watch_round"] .w-count { font-size: 17px; line-height: 1.1; }
+      html[data-hatch-size="watch_round"] .w-stops {
+        align-self: center; background: transparent; padding: 0;
+        font-size: 11.5px; line-height: 1.3;
+      }
+      html[data-hatch-size="watch_round"] .w-second {
+        justify-content: center; margin-top: 3px; padding-top: 6px; gap: 6px;
+      }
+      html[data-hatch-size="watch_round"] .w2-logo { width: 20px; font-size: 11.5px; border-radius: 6px; }
+      html[data-hatch-size="watch_round"] .w-second .t { font-size: 14px; }
+      html[data-hatch-size="watch_round"] .w-second .in { font-size: 11.5px; }
+      html[data-hatch-size="watch_round"] .w-second .stops { display: none; }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <div class="statusbar">
+        <span class="clock" id="clock"></span>
+        <span class="pill" id="type-pill"></span>
+        <div class="segmented theme-toggle" role="group" aria-label="外觀：自動、淺色或深色" data-group="theme">
+          <button type="button" data-theme-pref="auto" aria-pressed="true">自動</button>
+          <button type="button" data-theme-pref="light" aria-pressed="false">淺</button>
+          <button type="button" data-theme-pref="dark" aria-pressed="false">深</button>
+        </div>
+      </div>
+
+      <section class="toggle-card controls" aria-label="出街路線、方向同上落座選擇">
+        <div class="toggle-row">
+          <div class="segmented cols-4" role="group" aria-label="出街路線：全部或A線B線C線（只適用出街）" data-group="line">
+            <button type="button" data-line="all" aria-pressed="true">全</button>
+            <button type="button" data-line="A" aria-pressed="false"><span class="line-dot a"></span>A</button>
+            <button type="button" data-line="B" aria-pressed="false"><span class="line-dot b"></span>B</button>
+            <button type="button" data-line="C" aria-pressed="false"><span class="line-dot c"></span>C</button>
+          </div>
+          <div class="segmented dir-seg" role="group" aria-label="方向：自動、出街或返屋企" data-group="dir">
+            <button type="button" data-dir="auto" aria-pressed="true">自動</button>
+            <button type="button" data-dir="out" aria-pressed="false">出街</button>
+            <button type="button" data-dir="return" aria-pressed="false">返屋企</button>
+          </div>
+        </div>
+        <div class="geo-indicator" id="geo-indicator" style="display:none"></div>
+        <div class="tower-row">
+          <div class="segmented cols-4" role="group" aria-label="上落座數：出街上車、返屋企落車" data-group="tower">
+            <button type="button" data-tower="2" aria-pressed="false">2座</button>
+            <button type="button" data-tower="9" aria-pressed="false">9座</button>
+            <button type="button" data-tower="12" aria-pressed="true">12座</button>
+            <button type="button" data-tower="18" aria-pressed="false">18座</button>
+          </div>
+          <button type="button" class="reset-btn" id="reset-default" aria-label="重設預設" title="重設預設">↺</button>
+        </div>
+      </section>
+
+      <section class="hero" aria-label="下一班車">
+        <div class="hero-corner" id="hero-corner"></div>
+        <div class="route-line">
+          <span class="route-badge" id="route-badge"><span class="route-letter">B</span>線</span>
+        </div>
+        <span class="route-text" id="route-text"></span>
+        <div class="hero-time num" id="hero-time">--:--</div>
+        <div class="hero-count">
+          <span class="count-main" id="count-main"></span>
+        </div>
+        <div class="hero-arrival num" id="hero-arrival"></div>
+        <div><span class="hero-stops" id="hero-stops"></span></div>
+        <div class="hero-alert" id="hero-alert" role="status"></div>
+        <div class="following" id="following">
+          <div class="next-rows" id="next-rows"></div>
+        </div>
+      </section>
+
+      <details class="later" id="later">
+        <summary><span id="list-title">今日之後</span><span class="chev"></span></summary>
+        <div class="later-body">
+          <div class="hour-rows num" id="hour-rows"></div>
+        </div>
+      </details>
+    </main>
+
+    <section class="widget" aria-label="下兩班車">
+      <div class="w-head">
+        <span class="w-logo" id="w-logo"><span class="w-logo-letter">B</span><span class="w-logo-suffix">線</span></span>
+        <span class="w-label" id="w-label">出街 · 12座上車</span>
+      </div>
+      <div class="w-main">
+        <span class="w-time num" id="w-time">--:--</span>
+        <span class="w-count" id="w-count"></span>
+      </div>
+      <div class="w-stops" id="w-stops"></div>
+      <div class="w-second" id="w-second"></div>
+    </section>
+
+    <script>
+      (function () {
+        // The Regent residents shuttle timetable, effective 2026-04-01.
+        // Route toggle （全部 / A / B / C) applies ONLY to outbound 出街
+        // from The Regent (天鑽), boarding at the selected tower （上車）.
+        // Return 返屋企 ALWAYS comprehensively combines A + B departures
+        // from Nam Wan Rd plus C, filtered only by the destination tower,
+        // regardless of the route toggle/default.
+        // Route A peak-hour
+        // (blue) services stop only at T2; RET_A below lists the non-peak A*
+        // and special services stopping at T9/T12/T18/T2, and RET_A_ALL lists
+        // every A return time for the T2 filter.
+        // Route C return also stops at T9/T12/T18/T2, so it is included in
+        // the return list as a real option. The timetable only gives The
+        // Regent departure times for C (no Nam Wan Rd / Tai Po Market
+        // boarding time), so C return entries are interleaved by their
+        // 天鑽 departure time and labelled 天鑽開出·大埔墟候車 — never
+        // shown as a Nam Wan Rd time or a boarding countdown.
+        // Nam Wan Rd times are for reference only.
+        function times(s) { return s.split(","); }
+
+        var OUT_B = {
+          weekday: times("6:30,6:35,6:45,6:55,7:05,7:10,7:15,7:20,7:30,7:35,7:40,7:45,7:50,7:55,8:00,8:05,8:10,8:20,8:25,8:30,8:35,8:45,8:50,8:55,9:05,9:15,9:25,9:35,9:45,9:55,10:05,10:20,10:35,10:50,11:05,11:20,11:35,11:50,12:05,12:20,12:35,12:50,13:05,13:20,13:30,13:40,13:50,14:00,14:10,14:20,14:30,14:40,14:50,15:00,15:10,15:20,15:30,15:40,15:50,16:00,16:10,16:20,16:30,16:40,16:55,17:10,17:20,17:35,17:45,18:00,18:10,18:20,18:25,18:35,18:45,18:50,19:00,19:10,19:15,19:25,19:35,19:40,19:50,20:05,20:15,20:30,20:40,20:55,21:05,21:20,21:30,21:45,21:55,22:10,22:20,22:30,22:40,22:50,23:05,23:15"),
+          holiday: times("6:30,6:45,6:55,7:05,7:15,7:25,7:35,7:45,7:55,8:05,8:15,8:25,8:35,8:45,8:55,9:05,9:15,9:25,9:35,9:45,10:00,10:15,10:30,10:45,11:00,11:15,11:30,11:45,12:00,12:10,12:15,12:25,12:35,12:45,12:55,13:00,13:10,13:20,13:25,13:35,13:45,13:50,14:00,14:10,14:15,14:25,14:40,14:55,15:10,15:25,15:40,15:50,16:00,16:10,16:20,16:30,16:40,16:50,17:00,17:10,17:20,17:25,17:35,17:45,17:50,18:00,18:10,18:15,18:25,18:35,18:40,18:50,19:05,19:15,19:30,19:40,19:55,20:05,20:20,20:30,20:45,20:55,21:10,21:20,21:35,21:45,21:55,22:05,22:15,22:25,22:35,22:45,23:05,23:15")
+        };
+        var OUT_A = {
+          weekday: times("6:30,6:40,6:50,7:00,7:05,7:10,7:20,7:25,7:30,7:40,7:45,7:50,8:00,8:05,8:10,8:20,8:25,8:30,8:40,8:45,8:50,9:00,9:10,9:20,9:27,9:40,9:55,10:10,10:25,10:37,10:55,11:08,11:25,11:40,11:55,12:10,12:22,12:40,12:52,13:10,13:25,13:40,13:55,14:10,14:25,14:40,14:55,15:05,15:15,15:25,15:35,15:45,15:55,16:05,16:15,16:25,16:35,16:45,16:55,17:05,17:15,17:30,17:45,18:00,18:05,18:10,18:20,18:30,18:40,18:50,18:55,19:00,19:10,19:20,19:30,19:40,19:45,19:50,20:00,20:05,20:20,20:35,20:50,21:05,21:20,21:35,21:50,22:05,22:20,22:30,22:40,22:50,23:00"),
+          holiday: times("6:30,6:45,7:00,7:15,7:30,7:45,8:00,8:15,8:30,8:45,9:00,9:10,9:20,9:30,9:40,9:55,10:10,10:25,10:40,10:55,11:10,11:25,11:40,11:55,12:05,12:10,12:15,12:25,12:30,12:35,12:45,12:50,12:55,13:05,13:10,13:15,13:25,13:30,13:35,13:45,13:50,13:55,14:05,14:10,14:15,14:25,14:40,14:55,15:10,15:25,15:40,15:55,16:15,16:30,16:45,17:00,17:10,17:20,17:30,17:40,17:50,18:00,18:10,18:20,18:30,18:40,18:50,19:05,19:25,19:35,19:45,20:00,20:15,20:30,20:45,21:00,21:15,21:30,21:45,22:00,22:15,22:30,22:45,23:00")
+        };
+        var RET_A = { // Route A return, T9/T12/T18/T2-stopping (green/yellow) services only
+          weekday: times("9:17,9:27,10:17,10:32,11:02,11:32,11:47,12:02,12:17,12:47,13:17,13:32,13:47,14:02,14:17,14:32,14:47,15:02,15:12,15:22,15:32,15:42,15:52,16:02,16:12,16:22,16:32,16:42,16:52,17:02,17:12,17:22,17:37,17:52,18:17,18:37,19:02,19:27,19:52,20:12,20:27,20:42,20:57,21:12,21:27,21:42,21:57,22:12,22:27,22:37,22:47,22:57,23:07"),
+          holiday: times("6:37,6:52,7:07,7:22,7:37,7:52,8:07,8:22,8:37,8:52,9:07,9:17,9:27,9:37,9:47,10:02,10:17,10:32,10:47,11:02,11:17,11:32,11:47,12:02,12:17,12:22,12:32,12:37,12:42,12:52,12:57,13:02,13:12,13:17,13:22,13:32,13:37,14:47,15:02,15:17,15:32,15:47,16:02,16:22,16:37,16:52,19:12,19:32,19:42,19:52,20:07,20:22,20:37,20:52,21:07,21:22,21:37,21:52,22:07,22:22,22:37,22:52,23:07")
+        };
+        var RET_B = { // Route B return, all services stop at T12
+          weekday: times("6:40,6:45,7:00,7:10,7:15,7:20,7:25,7:30,7:40,7:45,7:50,7:55,8:05,8:10,8:15,8:20,8:30,8:35,8:40,8:45,9:00,9:05,9:15,9:25,9:35,9:45,9:55,10:05,10:15,10:30,10:45,11:00,11:15,11:30,11:45,12:00,12:15,12:30,12:45,13:00,13:15,13:30,13:40,13:50,14:00,14:10,14:20,14:30,14:40,14:50,15:00,15:10,15:20,15:30,15:40,15:50,16:00,16:10,16:20,16:30,16:40,16:50,17:05,17:20,17:30,17:45,17:55,18:10,18:20,18:30,18:35,18:45,18:55,19:00,19:10,19:20,19:25,19:35,19:45,19:50,20:00,20:15,20:25,20:40,20:50,21:05,21:15,21:30,21:40,21:55,22:05,22:20,22:30,22:40,22:50,23:00,23:15,23:30"),
+          holiday: times("6:40,6:55,7:05,7:15,7:25,7:35,7:45,7:55,8:05,8:15,8:25,8:35,8:45,8:55,9:05,9:15,9:25,9:35,9:45,9:55,10:10,10:25,10:40,10:55,11:10,11:25,11:40,11:55,12:10,12:20,12:25,12:35,12:45,12:55,13:05,13:10,13:20,13:30,13:35,13:45,13:55,14:00,14:10,14:20,14:25,14:35,14:50,15:05,15:20,15:35,15:50,16:00,16:10,16:20,16:30,16:40,16:50,17:00,17:10,17:20,17:30,17:35,17:45,17:55,18:00,18:10,18:20,18:25,18:35,18:45,18:50,19:00,19:15,19:25,19:40,19:50,20:05,20:20,20:30,20:40,20:55,21:05,21:20,21:30,21:45,21:55,22:05,22:15,22:25,22:35,22:45,22:55,23:15,23:30")
+        };
+        var C_OUT = { // Route C, The Regent departures only (no Nam Wan Rd time published);
+                      // also used for C return, where the same time is the 天鑽開出 time
+          weekday: times("9:15,10:15,11:15,12:15,13:15,14:15,15:15,16:15,17:15,20:15,21:15,22:15"),
+          holiday: times("6:30,7:30,8:30,9:30,10:30,11:30,14:30,15:30,16:30,19:30,20:30,21:30,22:30")
+        };
+        var RET_A_ALL = { // Route A return, every Nam Wan Rd time (blue = T2 only)
+          weekday: times("6:37,6:47,6:57,7:07,7:12,7:17,7:27,7:32,7:37,7:47,7:52,7:57,8:07,8:12,8:17,8:27,8:32,8:37,8:47,8:52,8:57,9:07,9:17,9:27,9:47,10:02,10:17,10:32,11:02,11:32,11:47,12:02,12:17,12:47,13:17,13:32,13:47,14:02,14:17,14:32,14:47,15:02,15:12,15:22,15:32,15:42,15:52,16:02,16:12,16:22,16:32,16:42,16:52,17:02,17:12,17:22,17:37,17:52,18:07,18:12,18:17,18:27,18:37,18:47,18:57,19:02,19:07,19:17,19:27,19:37,19:47,19:52,19:57,20:07,20:12,20:27,20:42,20:57,21:12,21:27,21:42,21:57,22:12,22:27,22:37,22:47,22:57,23:07"),
+          holiday: times("6:37,6:52,7:07,7:22,7:37,7:52,8:07,8:22,8:37,8:52,9:07,9:17,9:27,9:37,9:47,10:02,10:17,10:32,10:47,11:02,11:17,11:32,11:47,12:02,12:12,12:17,12:22,12:32,12:37,12:42,12:52,12:57,13:02,13:12,13:17,13:22,13:32,13:37,13:42,13:52,13:57,14:02,14:12,14:17,14:22,14:32,14:47,15:02,15:17,15:32,15:47,16:02,16:22,16:37,16:52,17:07,17:17,17:27,17:37,17:47,17:57,18:07,18:17,18:27,18:37,18:47,18:57,19:12,19:32,19:42,19:52,20:07,20:22,20:37,20:52,21:07,21:22,21:37,21:52,22:07,22:22,22:37,22:52,23:07")
+        };
+        // Same-time duplicate buses with a different arrangement on the sheet:
+        // weekday B 6:55/7:20 run as both blue and pink; weekday A 18:30/19:20
+        // (return 18:37/19:27) run as both blue and yellow. The base lists hold
+        // the pink/yellow one; these add the blue one.
+        var EXTRA_DEPARTURES = [
+          { dir: "out", line: "B", type: "weekday", label: "6:55", color: "blue" },
+          { dir: "out", line: "B", type: "weekday", label: "7:20", color: "blue" },
+          { dir: "out", line: "A", type: "weekday", label: "18:30", color: "blue" },
+          { dir: "out", line: "A", type: "weekday", label: "19:20", color: "blue" },
+          { dir: "return", line: "A", type: "weekday", label: "18:37", color: "blue" },
+          { dir: "return", line: "A", type: "weekday", label: "19:27", color: "blue" }
+        ];
+        var LAST_BUS = "23:30"; // last return bus of the day (Route B)
+        // Special outbound services: weekday B 8:45, and weekday A purple
+        // non-peak services picked up by Route B*.
+        var SPECIAL = {
+          weekday: {
+            "B:8:45": { tag: "特別班次", note: "呢班係特別班次安排，停站同平時唔同，留意站牌指示。" },
+            "A:9:27": { tag: "特別 · 由B*線接載", note: "呢班係非繁忙時段特別班次，由B*線車輛接載乘客，留意站牌指示。" },
+            "A:10:37": { tag: "特別 · 由B*線接載", note: "呢班係非繁忙時段特別班次，由B*線車輛接載乘客，留意站牌指示。" },
+            "A:11:08": { tag: "特別 · 由B*線接載", note: "呢班係非繁忙時段特別班次，由B*線車輛接載乘客，留意站牌指示。" },
+            "A:12:22": { tag: "特別 · 由B*線接載", note: "呢班係非繁忙時段特別班次，由B*線車輛接載乘客，留意站牌指示。" },
+            "A:12:52": { tag: "特別 · 由B*線接載", note: "呢班係非繁忙時段特別班次，由B*線車輛接載乘客，留意站牌指示。" }
+          },
+          holiday: {}
+        };
+
+        // Stop info matched per departure from the colour blocks at the
+        // bottom of the printed timetable:
+        //   blue   繁忙時段: A return stops T2 only; B return T9/T12/T18
+        //   pink   特別班次: pick-up T9/T18/T15/T9; return T9/T12/T18
+        //   green  非繁忙時段: A* return T9/T12/T18/T2; B* return T2/T9/T12/T18
+        //   yellow 特別班次（繁忙時段）: return T9/T12/T18/T2
+        //   orange C 大埔墟延長線: pick-up T2/T9/T18/T15; return T9/T12/T18/T2
+        //   purple 非繁忙特別: weekday A, picked up by Route B*
+        // The legend gives outbound pick-up stops only for pink and C, so
+        // other outbound services are labelled with their arrangement and
+        // return stops only — no invented pick-up stops.
+        function setOf(s) {
+          var o = {};
+          s.split(",").forEach(function (t) { o[t] = true; });
+          return o;
+        }
+        function inRange(label, from, to) {
+          var m = toMin(label);
+          return m >= toMin(from) && m <= toMin(to);
+        }
+        var A_WD_YELLOW = setOf("18:10,18:30,18:55,19:20,19:45");
+        var A_WD_PURPLE = setOf("9:27,10:37,11:08,12:22,12:52");
+        var A_WD_GREEN = setOf("9:10,9:20,9:40,9:55,10:10,10:25,10:55,11:25,11:40,11:55,12:10,12:40");
+        var B_WD_PINK_OUT = setOf("6:35,6:55,7:05,7:20,7:30,7:50,7:55,8:20,8:45");
+        var B_WD_BLUE_OUT = setOf("6:30,6:45,7:10,7:15,7:35,7:40,7:45,8:00,8:05,8:10,8:25,8:30,8:35,8:50,8:55,18:00,18:10,18:20,18:25,18:35,18:45,18:50,19:00,19:10,19:15,19:25,19:35,19:40,19:50");
+        // Pink B return times pair with the pink outbound rows on the sheet.
+        var B_WD_PINK_RET = setOf("6:45,7:10,7:15,7:40,8:05,8:30");
+        // Yellow A return times pair with the yellow A outbound rows.
+        var A_WD_YELLOW_RET = setOf("18:17,18:37,19:02,19:27,19:52");
+        var A_RET_T12 = {
+          weekday: setOf(RET_A.weekday.join(",")),
+          holiday: setOf(RET_A.holiday.join(","))
+        };
+
+        // Display is only the short stop chain (e.g. 9座>12座>18座>2座)
+        // plus the colour dot; no arrangement words beside each time.
+        var BADGE = { blue: "繁忙", green: "非繁忙", pink: "特別",
+                      yellow: "特別", orange: "大埔墟", purple: "特別" };
+        function chain(color, text) {
+          return { color: color, text: text, short: text, badge: BADGE[color] };
+        }
+        function badgeHtml(info) {
+          return "<span class='blk-badge " + info.color + "'>" + info.badge + "</span>";
+        }
+        function stopsInfo(dir, line, type, label, overrideColor) {
+          if (overrideColor === "blue") {
+            return chain("blue", line === "A" ? "2座" : "9座>12座>18座");
+          }
+          if (line === "C") {
+            return dir === "return"
+              ? chain("orange", "9座>12座>18座>2座")
+              : chain("orange", "2座>9座>18座>15座");
+          }
+          if (dir === "return") {
+            if (line === "A") {
+              if (type === "weekday" && A_WD_YELLOW_RET[label]) {
+                return chain("yellow", "9座>12座>18座>2座");
+              }
+              return A_RET_T12[type][label]
+                ? chain("green", "9座>12座>18座>2座")
+                : chain("blue", "2座");
+            }
+            var bGreen = type === "weekday"
+              ? inRange(label, "9:15", "17:55") || inRange(label, "20:15", "23:30")
+              : inRange(label, "6:40", "12:10") || inRange(label, "14:50", "17:00") ||
+                inRange(label, "19:15", "23:30");
+            if (bGreen) return chain("green", "2座>9座>12座>18座");
+            if (type === "weekday" && B_WD_PINK_RET[label]) {
+              return chain("pink", "9座>12座>18座");
+            }
+            return chain("blue", "9座>12座>18座");
+          }
+          if (line === "A") {
+            if (type === "weekday" && A_WD_PURPLE[label]) {
+              return chain("purple", "B*線接載");
+            }
+            if (type === "weekday" && A_WD_YELLOW[label]) {
+              return chain("yellow", "9座>12座>18座>2座");
+            }
+            var aGreen = type === "weekday"
+              ? !!A_WD_GREEN[label] || inRange(label, "13:10", "17:45") ||
+                inRange(label, "20:05", "23:00")
+              : inRange(label, "6:30", "11:55") || inRange(label, "12:10", "13:30") ||
+                inRange(label, "14:40", "16:45") || inRange(label, "19:05", "23:00");
+            return aGreen
+              ? chain("green", "9座>12座>18座>2座")
+              : chain("blue", "2座");
+          }
+          if (type === "weekday" && B_WD_PINK_OUT[label]) {
+            return chain("pink", "9座>18座>15座>9座");
+          }
+          var bBlue = type === "weekday"
+            ? !!B_WD_BLUE_OUT[label]
+            : inRange(label, "12:10", "14:25") || inRange(label, "17:00", "18:50");
+          return bBlue
+            ? chain("blue", "9座>12座>18座")
+            : chain("green", "2座>9座>12座>18座");
+        }
+        function stopsHtml(info, short) {
+          var text = short ? info.short : info.text;
+          var highlighted = text.split(">").map(function (token) {
+            return token === towerMode + "座"
+              ? "<strong class='stop-hl'>" + token + "</strong>" : token;
+          }).join(">");
+          return "<span class='blk-dot blk-" + info.color + "'></span>" + highlighted;
+        }
+
+        var HK_HOLIDAYS = {};
+        [
+          "2026-01-01","2026-02-17","2026-02-18","2026-02-19","2026-04-03","2026-04-04",
+          "2026-04-06","2026-04-07","2026-05-01","2026-05-25","2026-06-19","2026-07-01",
+          "2026-09-26","2026-10-01","2026-10-19","2026-12-25","2026-12-26",
+          "2027-01-01","2027-02-06","2027-02-08","2027-02-09","2027-03-26","2027-03-27",
+          "2027-03-29","2027-04-05","2027-05-01","2027-05-13","2027-06-09","2027-07-01",
+          "2027-09-16","2027-10-01","2027-10-08","2027-12-25","2027-12-27"
+        ].forEach(function (d) { HK_HOLIDAYS[d] = true; });
+
+        var WEEKDAYS_ZH = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+        // Timetable type is always auto (weekday/holiday by date).
+        // Outbound route + direction mode + boarding/alighting tower are
+        // the user's saved default on this device, so e.g. a family member
+        // who takes A線、9座上落 sets it once on their own phone and it opens that
+        // way every time. Degrades to 全部/自動/12座 when storage
+        // is unavailable.
+        var dirMode = "auto"; // auto | out （出街） | return （返屋企）
+        // Location-picked direction for 自動 mode, decided once on open
+        // (see requestLocation below). Computed on-device only — the
+        // coordinates are never stored or sent anywhere. Null until a
+        // position near 天鑽 / 新達廣場 / 大埔墟站 is confirmed, in which
+        // case 自動 falls back to the time-based direction.
+        var geoDir = null; // "out" | "return" | null
+        var geoPlace = ""; // 天鑽 | 新達廣場 | 大埔墟站
+        var geoState = "idle"; // idle | pending | done | failed
+        var lineMode = "all"; // all | A | B | C
+        var towerMode = "12"; // 2 | 9 | 12 | 18
+        var PREF_KEY = "regent-shuttle-default-v1";
+        var prefSaved = false;
+        function loadPref() {
+          try {
+            var raw = window.localStorage.getItem(PREF_KEY);
+            if (!raw) return;
+            var pref = JSON.parse(raw);
+            if (["all", "A", "B", "C"].indexOf(pref.line) >= 0) lineMode = pref.line;
+            if (["auto", "out", "return"].indexOf(pref.dir) >= 0) dirMode = pref.dir;
+            if (["2", "9", "12", "18"].indexOf(pref.tower) >= 0) towerMode = pref.tower;
+            prefSaved = true;
+          } catch (e) { /* storage unavailable: keep defaults */ }
+        }
+        function savePref() {
+          try {
+            window.localStorage.setItem(PREF_KEY,
+              JSON.stringify({ line: lineMode, dir: dirMode, tower: towerMode }));
+            prefSaved = true;
+          } catch (e) { /* ignore */ }
+        }
+        function clearPref() {
+          lineMode = "all"; dirMode = "auto"; towerMode = "12";
+          prefSaved = false;
+          try { window.localStorage.removeItem(PREF_KEY); } catch (e) { /* ignore */ }
+        }
+        loadPref();
+
+        var hkFmt = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Hong_Kong",
+          year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", second: "2-digit",
+          hourCycle: "h23"
+        });
+
+        // Hong Kong wall-clock "now" expressed as a UTC-based timestamp,
+        // so departure timestamps built the same way diff correctly.
+        function hkNow() {
+          var parts = {};
+          hkFmt.formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+          return Date.UTC(+parts.year, +parts.month - 1, +parts.day,
+                          +parts.hour, +parts.minute, +parts.second);
+        }
+
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+        function dateKey(dayStartMs) {
+          var d = new Date(dayStartMs);
+          return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
+        }
+        function dayType(dayStartMs) {
+          var dow = new Date(dayStartMs).getUTCDay();
+          var weekend = dow === 0 || dow === 6;
+          var holiday = !!HK_HOLIDAYS[dateKey(dayStartMs)];
+          return {
+            type: (weekend || holiday) ? "holiday" : "weekday",
+            weekend: weekend, holiday: holiday, dow: dow
+          };
+        }
+        function toMin(t) {
+          var p = t.split(":");
+          return (+p[0]) * 60 + (+p[1]);
+        }
+        function fmtMin(m) {
+          return Math.floor(m / 60) + ":" + pad(m % 60);
+        }
+
+        // Lines included for a direction. The route toggle applies only
+        // to outbound; return always combines A + B + C.
+        function linesFor(dir) {
+          if (dir === "return") return ["A", "B", "C"];
+          return lineMode === "all" ? ["A", "B", "C"] : [lineMode];
+        }
+
+        // Departures for a direction + day + type, sorted by time, as
+        // {label, line, ms, dayOffset, dir, special, last}.
+        function departures(dir, dayStartMs, type, dayOffset) {
+          var sources = dir === "out"
+            ? { A: OUT_A, B: OUT_B, C: C_OUT }
+            : { A: RET_A_ALL, B: RET_B, C: C_OUT };
+          var lines = linesFor(dir);
+          var raw = [];
+          lines.forEach(function (line) {
+            sources[line][type].forEach(function (t) {
+              raw.push({ label: t, line: line, color: null });
+            });
+          });
+          EXTRA_DEPARTURES.forEach(function (e) {
+            if (e.dir === dir && e.type === type && lines.indexOf(e.line) >= 0) {
+              raw.push({ label: e.label, line: e.line, color: e.color });
+            }
+          });
+          var out = raw.map(function (r) {
+            return {
+              label: r.label,
+              line: r.line,
+              ms: dayStartMs + toMin(r.label) * 60000,
+              dayOffset: dayOffset,
+              dir: dir,
+              // C return: label/ms are the 天鑽 departure, not a boarding time.
+              cReturn: dir === "return" && r.line === "C",
+              stops: stopsInfo(dir, r.line, type, r.label, r.color),
+              special: dir === "out" && !r.color
+                ? (SPECIAL[type][r.line + ":" + r.label] || null) : null,
+              last: false
+            };
+          });
+          if (dir === "return") {
+            var want = towerMode + "座";
+            out = out.filter(function (d) {
+              return d.stops.text.split(">").indexOf(want) >= 0;
+            });
+          }
+          var colorRank = { blue: 0, pink: 1, yellow: 1, green: 2, orange: 2, purple: 2 };
+          out.sort(function (a, b) {
+            return a.ms - b.ms || (a.line < b.line ? -1 : a.line > b.line ? 1 : 0) ||
+              colorRank[a.stops.color] - colorRank[b.stops.color];
+          });
+          if (out.length) {
+            var lastMs = out[out.length - 1].ms;
+            out.forEach(function (d) { d.last = d.ms === lastMs; });
+          }
+          return out;
+        }
+
+        function countdownText(diffMs) {
+          var totalMin = Math.ceil(diffMs / 60000);
+          if (diffMs < 60000) return "就嚟開出";
+          if (totalMin < 60) return totalMin + "分鐘";
+          var h = Math.floor(totalMin / 60), m = totalMin % 60;
+          return h + "小時" + (m ? m + "分鐘" : "");
+        }
+        function towerLabel() { return towerMode + "座"; }
+        // Arrival estimate as a range, not false precision: A約7分鐘 /
+        // B約10分鐘 non-peak, widening in peak/special arrangements.
+        function arrivalEstimate(dep) {
+          if (dep.line === "C") return null;
+          var lo = dep.line === "A" ? 7 : 10;
+          var hi = dep.stops.color === "green" ? lo : (dep.line === "A" ? 10 : 15);
+          return {
+            text: lo === hi ? "約" + lo + "分鐘" : "約" + lo + "–" + hi + "分鐘",
+            clock: lo === hi
+              ? fmtMin(toMin(dep.label) + lo)
+              : fmtMin(toMin(dep.label) + lo) + "–" + fmtMin(toMin(dep.label) + hi)
+          };
+        }
+        function urgencyClass(diffMs) {
+          if (diffMs <= 3 * 60000) return "urgent";
+          if (diffMs <= 10 * 60000) return "soon";
+          return "";
+        }
+
+        function compute(nowMs) {
+          var todayStart = Math.floor(nowMs / 86400000) * 86400000;
+          var today = dayType(todayStart);
+          var effType = today.type;
+          var tomorrowStart = todayStart + 86400000;
+          var tomorrow = dayType(tomorrowStart);
+          var tomorrowType = tomorrow.type;
+
+          // Auto direction: location first when it decided （天鑽 → 出街,
+          // 新達廣場/大埔墟站 → 返屋企）; otherwise time-based — outbound
+          // before noon, return from noon, and back to tomorrow morning
+          // outbound after the last return bus. A manual 出街/返屋企 tap
+          // (dirMode not "auto") overrides both for the session.
+          var lastBusMs = todayStart + toMin(LAST_BUS) * 60000;
+          var lastBusGone = nowMs >= lastBusMs;
+          var nowMin = (nowMs - todayStart) / 60000;
+          var autoDir = lastBusGone ? "out" : (nowMin < 12 * 60 ? "out" : "return");
+          var effDir = dirMode === "auto" ? (geoDir || autoDir) : dirMode;
+
+          var todayDeps = departures(effDir, todayStart, effType, 0);
+          var queue = todayDeps.filter(function (d) { return d.ms > nowMs; });
+          if (queue.length < 6) {
+            queue = queue.concat(departures(effDir, tomorrowStart, tomorrowType, 1));
+          }
+          return {
+            todayStart: todayStart, tomorrowStart: tomorrowStart,
+            today: today, effType: effType, tomorrowType: tomorrowType,
+            effDir: effDir, autoDir: autoDir, lastBusGone: lastBusGone,
+            firstToday: todayDeps[0], queue: queue
+          };
+        }
+
+        function reasonText(info) {
+          var t = info.today;
+          var dayName = WEEKDAYS_ZH[t.dow];
+          if (t.holiday) return dayName + " · 公眾假期";
+          if (t.weekend) return dayName + " · 週末";
+          return dayName;
+        }
+
+        function lineTag(line) {
+          return "<span class='line-tag " + line.toLowerCase() + "'>" + line + "</span>";
+        }
+
+        function render() {
+          var nowMs = hkNow();
+          var info = compute(nowMs);
+          var next = info.queue[0];
+          var following = info.queue.slice(1, 6);
+          var diff = next ? next.ms - nowMs : 0;
+          var nowDate = new Date(nowMs);
+          var typeName = info.effType === "holiday" ? "假日" : "平日";
+          var isReturn = info.effDir === "return";
+          if (!next) return;
+
+          // status bar
+          document.getElementById("clock").textContent =
+            (nowDate.getUTCMonth() + 1) + "月" + nowDate.getUTCDate() + "日 " +
+            WEEKDAYS_ZH[nowDate.getUTCDay()];
+          var pill = document.getElementById("type-pill");
+          pill.className = "pill" + (info.today.type === "holiday" ? " holiday" : "");
+          pill.textContent = info.today.type === "holiday" ? "假日" : "平日";
+
+          // 📍 place label only while location is deciding the direction;
+          // hidden on manual 出街/返屋企 and when location gave no answer.
+          var geoEl = document.getElementById("geo-indicator");
+          if (geoEl) {
+            var geoShow = dirMode === "auto" && !!geoDir;
+            geoEl.textContent = geoShow ? "📍" + geoPlace : "";
+            geoEl.style.display = geoShow ? "" : "none";
+          }
+
+
+          document.getElementById("following").style.display = "";
+          document.getElementById("hero-time").style.display = "";
+          // hero
+          var badge = document.getElementById("route-badge");
+          badge.innerHTML = "<span class='route-letter'>" + next.line + "</span>線";
+          badge.className = "route-badge" + (next.line === "A" ? " line-a" : next.line === "C" ? " line-c" : "");
+          document.getElementById("route-text").innerHTML =
+            (next.dayOffset === 1 ? (isReturn ? "聽日 · " : "聽朝 · ") : "") +
+            (next.cReturn
+              ? "大埔墟候車<span class='arrow'>→</span>" + towerLabel()
+              : isReturn
+              ? "南運路<span class='arrow'>→</span>" + towerLabel()
+              : towerLabel() + "<span class='arrow'>→</span>" +
+                (next.line === "C" ? "大埔墟" : "南運路"));
+
+          document.getElementById("hero-time").innerHTML =
+            (isReturn && !next.cReturn ? "<span class='approx'>約</span>" : "") + next.label +
+            (next.last ? "<span class='tag-special tag-last'>尾班車</span>" : "");
+
+          var cm = document.getElementById("count-main");
+          if (next.cReturn) {
+            // Minutes refer to the 天鑽 departure only, never to boarding.
+            cm.textContent = diff < 60000
+              ? "天鑽就嚟開出"
+              : "天鑽開出 · " + countdownText(diff) + "後";
+            cm.className = "count-main c-return";
+          } else {
+            cm.textContent = countdownText(diff);
+            cm.className = "count-main " + urgencyClass(diff);
+          }
+
+
+          document.getElementById("hero-stops").innerHTML = stopsHtml(next.stops, false);
+          document.getElementById("hero-corner").innerHTML = badgeHtml(next.stops);
+
+          var arrival = arrivalEstimate(next);
+          document.getElementById("hero-arrival").textContent = arrival ? arrival.text : "";
+
+          var alert = document.getElementById("hero-alert");
+          if (info.lastBusGone) {
+            alert.textContent = "尾班車已開出";
+            alert.className = "hero-alert show";
+          } else if (next.dayOffset === 1 && nowDate.getUTCHours() >= 12) {
+            alert.textContent = "今日班次已開晒";
+            alert.className = "hero-alert show";
+          } else {
+            alert.textContent = "";
+            alert.className = "hero-alert";
+          }
+
+          // following buses: letter, time, minutes, stop chain — nothing
+          // else. C return shows 天鑽開出·大埔墟候車 instead of minutes,
+          // because its time is the 天鑽 departure, not a boarding time.
+          document.getElementById("next-rows").innerHTML = following.map(function (d) {
+            return "<div class='next-row" + (d.cReturn ? " c-return" : "") + "'>" + lineTag(d.line) +
+              "<span class='t num'>" + (d.dir === "return" && !d.cReturn ? "約" : "") + d.label + "</span>" +
+              (d.cReturn
+                ? "<span class='in c-note'>天鑽開出 · 大埔墟候車</span>"
+                : "<span class='in'>" + countdownText(d.ms - nowMs) + "</span>") +
+              (d.last ? "<span class='last-tag'>尾班</span>" : "") +
+              "<span class='stops'>" + stopsHtml(d.stops, false) + "</span></div>";
+          }).join("");
+
+          // full-day list for the effective direction. When the next bus is
+          // tomorrow's (after the last bus), show tomorrow's list instead.
+          var listDir = info.effDir;
+          var listOffset = next.dayOffset;
+          var listType = listOffset === 1 ? info.tomorrowType : info.effType;
+          var listTypeName = listType === "holiday" ? "假日" : "平日";
+          var listStart = listOffset === 1 ? info.tomorrowStart : info.todayStart;
+          document.getElementById("list-title").textContent =
+            listOffset === 1 ? "聽日班次" : "今日之後";
+
+          // Only departures still to come — past times are never listed.
+          var entries = departures(listDir, listStart, listType, listOffset)
+            .filter(function (e) { return e.ms > nowMs; });
+          var hours = [];
+          var byHour = {};
+          entries.forEach(function (e) {
+            var h = Math.floor(toMin(e.label) / 60);
+            if (!byHour[h]) { byHour[h] = []; hours.push(h); }
+            byHour[h].push(e);
+          });
+          var markedNext = false;
+          document.getElementById("hour-rows").innerHTML = hours.map(function (h) {
+            var chips = byHour[h].map(function (e) {
+              var cls = "chip";
+              if (!markedNext && e.label === next.label && e.line === next.line &&
+                  e.dayOffset === next.dayOffset) {
+                cls += " next" + (e.line === "A" ? " line-a" : e.line === "C" ? " line-c" : "");
+                markedNext = true;
+              }
+              return "<div class='" + cls + "'><div class='chip-head'>" +
+                "<span class='chip-time'>" + lineTag(e.line) + " " +
+                (listDir === "return" && !e.cReturn ? "約" : "") + e.label +
+                (e.last ? "<span class='chip-sub'>尾班</span>" : "") + "</span></div>" +
+                (e.cReturn
+                  ? "<span class='chip-c-note'>天鑽開出 · 大埔墟候車</span>" : "") +
+                "<span class='chip-stops'>" + stopsHtml(e.stops, true) + "</span></div>";
+            }).join("");
+            return "<div class='hour-row'><div class='hour-label'>" + h + "時</div>" +
+              "<div class='chips" + (listDir === "return" || lineMode === "all" ? " with-line" : "") + "'>" +
+              chips + "</div></div>";
+          }).join("");
+
+          // widget: next two buses only — next bus dominant, second bus
+          // one smaller line, nothing else.
+          var wSize = document.documentElement.dataset.hatchSize || "";
+          var wCompact = wSize === "small" || wSize === "watch" || wSize === "watch_round";
+          var wDay = next.dayOffset === 1 ? (isReturn ? "聽日" : "聽朝") : "";
+          var wLogo = document.getElementById("w-logo");
+          wLogo.innerHTML = "<span class='w-logo-letter'>" + next.line +
+            "</span><span class='w-logo-suffix'>線</span>";
+          wLogo.className = "w-logo" + (next.line === "A" ? " line-a" : next.line === "C" ? " line-c" : "");
+          document.getElementById("w-label").textContent = wCompact
+            ? (wDay ? wDay : "") + (next.cReturn
+                ? "返屋企·大埔墟→" + towerLabel()
+                : isReturn ? "返屋企·" + towerLabel() : "出街·" + towerLabel() + "上車")
+            : (wDay ? wDay + " · " : "") + (next.cReturn
+                ? "返屋企 · 大埔墟候車 → " + towerLabel()
+                : isReturn
+                ? "返屋企 · 南運路 → " + towerLabel()
+                : "出街 · " + towerLabel() + "上車 → " + (next.line === "C" ? "大埔墟" : "南運路"));
+          document.getElementById("w-time").innerHTML =
+            (isReturn && !next.cReturn ? "<span class='w-approx'>約</span>" : "") + next.label;
+          var wc = document.getElementById("w-count");
+          if (next.cReturn) {
+            // No boarding countdown for C: label the 天鑽 departure instead.
+            wc.innerHTML = "天鑽開出";
+            wc.className = "w-count c-return";
+          } else {
+            wc.innerHTML = countdownText(diff) +
+              (next.last ? "<span class='w-last'>尾班車</span>" : "");
+            wc.className = "w-count " + urgencyClass(diff);
+          }
+          document.getElementById("w-stops").innerHTML = stopsHtml(next.stops, true);
+          var second = following[0] || null;
+          var wSecond = document.getElementById("w-second");
+          if (second) {
+            wSecond.style.display = "";
+            wSecond.innerHTML =
+              "<span class='w2-logo" + (second.line === "A" ? " line-a" : second.line === "C" ? " line-c" : "") +
+                "'>" + second.line + "</span>" +
+              "<span class='t num'>" + (second.dir === "return" && !second.cReturn ? "約" : "") + second.label + "</span>" +
+              (second.cReturn
+                ? "<span class='in c-note'>天鑽開出</span>"
+                : "<span class='in'>" + countdownText(second.ms - nowMs) + "</span>") +
+              (second.last ? "<span class='last-tag'>尾班</span>" : "") +
+              "<span class='stops'>" + stopsHtml(second.stops, true) + "</span>";
+          } else {
+            wSecond.style.display = "none";
+            wSecond.innerHTML = "";
+          }
+        }
+
+        // One position fix on open (app only — the widget keeps the
+        // time-based direction). Near 天鑽 → 出街； near 新達廣場 or
+        // 大埔墟站 → 返屋企； if both match, the nearer place wins.
+        // Anywhere else, permission denied, or error: geoDir stays null
+        // and 自動 keeps the time-based direction, with no error text.
+        // The position is only compared locally, never stored or sent.
+        var GEO_PLACES = [
+          { name: "天鑽", lat: 22.4370, lon: 114.1670, radius: 550, dir: "out" },
+          { name: "新達廣場", lat: 22.44431, lon: 114.16845, radius: 450, dir: "return" },
+          { name: "大埔墟站", lat: 22.44430, lon: 114.17049, radius: 450, dir: "return" }
+        ];
+        function distanceM(lat1, lon1, lat2, lon2) {
+          var rad = Math.PI / 180;
+          var dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+          var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+          return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+        function requestLocation() {
+          if (document.documentElement.dataset.hatchView === "widget") return;
+          if (!navigator.geolocation) return;
+          if (geoState === "pending" || geoState === "done") return;
+          geoState = "pending";
+          navigator.geolocation.getCurrentPosition(function (pos) {
+            geoState = "done";
+            var best = null;
+            GEO_PLACES.forEach(function (place) {
+              var d = distanceM(pos.coords.latitude, pos.coords.longitude,
+                                place.lat, place.lon);
+              if (d <= place.radius && (!best || d < best.d)) {
+                best = { d: d, dir: place.dir, name: place.name };
+              }
+            });
+            if (best) { geoDir = best.dir; geoPlace = best.name; }
+            render();
+          }, function () {
+            // Denied / unavailable / timed out: stay time-based, silently.
+            // Tapping 自動 again retries.
+            geoState = "failed";
+          }, { timeout: 5000, maximumAge: 60000 });
+        }
+
+        function wireSegmented(group, apply) {
+          var buttons = document.querySelectorAll(".segmented[data-group='" + group + "'] button");
+          buttons.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              apply(btn);
+              buttons.forEach(function (b) {
+                b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+              });
+              render();
+            });
+          });
+        }
+        // Appearance: 自動 follows the system, 淺色/深色 force a theme.
+        // Saved per device; the widget shares these CSS variables, so it
+        // follows the same choice. Initial value was applied pre-paint by
+        // the #theme-init script in <head>.
+        var THEME_KEY = "regent-shuttle-theme-v1";
+        var themeMode = document.documentElement.dataset.themePref || "auto";
+        var systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+        function applyTheme() {
+          document.documentElement.dataset.themePref = themeMode;
+          document.documentElement.dataset.theme = themeMode === "auto"
+            ? (systemDark.matches ? "dark" : "light") : themeMode;
+        }
+        function saveTheme() {
+          try { window.localStorage.setItem(THEME_KEY, themeMode); }
+          catch (e) { /* ignore */ }
+        }
+        if (systemDark.addEventListener) {
+          systemDark.addEventListener("change", function () {
+            if (themeMode === "auto") applyTheme();
+          });
+        }
+        wireSegmented("theme", function (btn) {
+          themeMode = btn.getAttribute("data-theme-pref");
+          applyTheme(); saveTheme();
+        });
+        wireSegmented("line", function (btn) {
+          lineMode = btn.getAttribute("data-line"); savePref();
+        });
+        wireSegmented("dir", function (btn) {
+          dirMode = btn.getAttribute("data-dir"); savePref();
+          // Manual 出街/返屋企 overrides location; 自動 re-enables the
+          // location + time logic (retrying the fix if it failed before).
+          if (dirMode === "auto") requestLocation();
+        });
+        wireSegmented("tower", function (btn) {
+          towerMode = btn.getAttribute("data-tower"); savePref();
+        });
+        function syncPressed() {
+          document.querySelectorAll(".segmented[data-group='line'] button")
+            .forEach(function (b) {
+              b.setAttribute("aria-pressed",
+                b.getAttribute("data-line") === lineMode ? "true" : "false");
+            });
+          document.querySelectorAll(".segmented[data-group='dir'] button")
+            .forEach(function (b) {
+              b.setAttribute("aria-pressed",
+                b.getAttribute("data-dir") === dirMode ? "true" : "false");
+            });
+          document.querySelectorAll(".segmented[data-group='tower'] button")
+            .forEach(function (b) {
+              b.setAttribute("aria-pressed",
+                b.getAttribute("data-tower") === towerMode ? "true" : "false");
+            });
+          document.querySelectorAll(".segmented[data-group='theme'] button")
+            .forEach(function (b) {
+              b.setAttribute("aria-pressed",
+                b.getAttribute("data-theme-pref") === themeMode ? "true" : "false");
+            });
+        }
+        var resetBtn = document.getElementById("reset-default");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", function () {
+            clearPref(); syncPressed(); requestLocation(); render();
+          });
+        }
+        syncPressed();
+
+        render();
+        // Opening the app in 自動 mode: one location fix decides 出街 vs
+        // 返屋企 when near 天鑽 / 新達廣場 / 大埔墟站.
+        if (dirMode === "auto") requestLocation();
+        setInterval(render, 1000);
+      })();
+    </script>
+  </body>
+</html>
