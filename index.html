@@ -423,9 +423,6 @@
       .tag-special { font-size: 12px; padding: 2px 8px; vertical-align: 0.55em; }
       .hero-count { justify-content: center; margin-top: 2px; }
       .count-main { font-size: 34px; }
-      /* C return: the time is the 天鑽 departure, not a boarding time,
-         so the countdown is labelled as such and set smaller to fit. */
-      .count-main.c-return { font-size: 25px; color: var(--c-line); }
       .hero-arrival { margin-top: 3px; font-size: 13px; color: var(--muted); }
       .hero-arrival:empty { display: none; }
       .hero-stops {
@@ -445,8 +442,8 @@
       .next-row .in { font-size: 13px; white-space: nowrap; }
       .next-row .last-tag { font-size: 11px; font-weight: 700; color: var(--red); white-space: nowrap; }
       .next-row .in.c-note { color: var(--c-line); font-weight: 700; }
-      /* C return rows carry the 天鑽開出·大埔墟候車 label, so the stop
-         chain drops to its own line instead of overflowing on phones. */
+      /* C return rows carry the 新達廣場 label, so the stop chain drops
+         to its own line instead of overflowing on phones. */
       .next-row.c-return { flex-wrap: wrap; }
       .next-row.c-return .stops {
         flex-basis: 100%; margin-left: 0; padding-left: 32px;
@@ -623,7 +620,6 @@
       }
       .w-count.soon { color: var(--amber); }
       .w-count.urgent { color: var(--red); }
-      .w-count.c-return { color: var(--c-line); font-size: 19px; }
       .w-second .in.c-note { color: var(--c-line); font-weight: 800; }
       .w-last { font-size: 12px; font-weight: 800; color: var(--red); margin-left: 6px; }
       .w-stops {
@@ -886,10 +882,13 @@
         // every A return time for the T2 filter.
         // Route C return also stops at T9/T12/T18/T2, so it is included in
         // the return list as a real option. The timetable only gives The
-        // Regent departure times for C (no Nam Wan Rd / Tai Po Market
-        // boarding time), so C return entries are interleaved by their
-        // 天鑽 departure time and labelled 天鑽開出·大埔墟候車 — never
-        // shown as a Nam Wan Rd time or a boarding countdown.
+        // Regent departure times for C, so boarding times use the user's
+        // daily-use running times （約/只供參考）: outbound C reaches 12座
+        // about 5 minutes after estate departure (so it stays the next
+        // bus through that 5-minute window), and return C passes
+        // 新達廣場上車站 about 20 minutes after estate departure
+        // (about 15 minutes to 教會總站 first). C entries are sorted,
+        // counted down and labelled 約 by those boarding times.
         // Nam Wan Rd times are for reference only.
         function times(s) { return s.split(","); }
 
@@ -910,7 +909,7 @@
           holiday: times("6:40,6:55,7:05,7:15,7:25,7:35,7:45,7:55,8:05,8:15,8:25,8:35,8:45,8:55,9:05,9:15,9:25,9:35,9:45,9:55,10:10,10:25,10:40,10:55,11:10,11:25,11:40,11:55,12:10,12:20,12:25,12:35,12:45,12:55,13:05,13:10,13:20,13:30,13:35,13:45,13:55,14:00,14:10,14:20,14:25,14:35,14:50,15:05,15:20,15:35,15:50,16:00,16:10,16:20,16:30,16:40,16:50,17:00,17:10,17:20,17:30,17:35,17:45,17:55,18:00,18:10,18:20,18:25,18:35,18:45,18:50,19:00,19:15,19:25,19:40,19:50,20:05,20:20,20:30,20:40,20:55,21:05,21:20,21:30,21:45,21:55,22:05,22:15,22:25,22:35,22:45,22:55,23:15,23:30")
         };
         var C_OUT = { // Route C, The Regent departures only (no Nam Wan Rd time published);
-                      // also used for C return, where the same time is the 天鑽開出 time
+                      // boarding ≈ +5分鐘 at 12座 outbound, +20分鐘 at 新達廣場 return
           weekday: times("9:15,10:15,11:15,12:15,13:15,14:15,15:15,16:15,17:15,20:15,21:15,22:15"),
           holiday: times("6:30,7:30,8:30,9:30,10:30,11:30,14:30,15:30,16:30,19:30,20:30,21:30,22:30")
         };
@@ -1171,13 +1170,22 @@
             }
           });
           var out = raw.map(function (r) {
+            // C timetable times are estate departures. Effective
+            // label/ms are the approx boarding time: outbound +5分鐘
+            // （約到12座， so a C bus stays next through that window),
+            // return +20分鐘 （新達廣場上車）. baseLabel/baseMs keep the
+            // timetable departure for the planner, unchanged.
+            var cOffset = r.line === "C" ? (dir === "return" ? 20 : 5) : 0;
+            var baseMin = toMin(r.label);
             return {
-              label: r.label,
+              label: fmtMin(baseMin + cOffset),
+              baseLabel: r.label,
               line: r.line,
-              ms: dayStartMs + toMin(r.label) * 60000,
+              ms: dayStartMs + (baseMin + cOffset) * 60000,
+              baseMs: dayStartMs + baseMin * 60000,
               dayOffset: dayOffset,
               dir: dir,
-              // C return: label/ms are the 天鑽 departure, not a boarding time.
+              cOut: dir === "out" && r.line === "C",
               cReturn: dir === "return" && r.line === "C",
               stops: stopsInfo(dir, r.line, type, r.label, r.color),
               special: dir === "out" && !r.color
@@ -1209,6 +1217,14 @@
           if (totalMin < 60) return totalMin + "分鐘";
           var h = Math.floor(totalMin / 60), m = totalMin % 60;
           return h + "小時" + (m ? m + "分鐘" : "");
+        }
+        // C outbound inside the 5-minute window after estate departure:
+        // count down to the approx 12座 arrival, e.g. 約3分鐘到12座.
+        function heroCountdown(dep, diffMs) {
+          if (dep.cOut && diffMs <= 5 * 60000) {
+            return "約" + Math.max(1, Math.ceil(diffMs / 60000)) + "分鐘到12座";
+          }
+          return countdownText(diffMs);
         }
         function towerLabel() { return towerMode + "座"; }
         // Arrival estimate as a range, not false precision: A約7分鐘 /
@@ -1312,27 +1328,19 @@
           document.getElementById("route-text").innerHTML =
             (next.dayOffset === 1 ? (isReturn ? "聽日 · " : "聽朝 · ") : "") +
             (next.cReturn
-              ? "大埔墟候車<span class='arrow'>→</span>" + towerLabel()
+              ? "新達廣場<span class='arrow'>→</span>" + towerLabel()
               : isReturn
               ? "南運路<span class='arrow'>→</span>" + towerLabel()
               : towerLabel() + "<span class='arrow'>→</span>" +
                 (next.line === "C" ? "大埔墟" : "南運路"));
 
           document.getElementById("hero-time").innerHTML =
-            (isReturn && !next.cReturn ? "<span class='approx'>約</span>" : "") + next.label +
+            (isReturn || next.cOut ? "<span class='approx'>約</span>" : "") + next.label +
             (next.last ? "<span class='tag-special tag-last'>尾班車</span>" : "");
 
           var cm = document.getElementById("count-main");
-          if (next.cReturn) {
-            // Minutes refer to the 天鑽 departure only, never to boarding.
-            cm.textContent = diff < 60000
-              ? "天鑽就嚟開出"
-              : "天鑽開出 · " + countdownText(diff) + "後";
-            cm.className = "count-main c-return";
-          } else {
-            cm.textContent = countdownText(diff);
-            cm.className = "count-main " + urgencyClass(diff);
-          }
+          cm.textContent = heroCountdown(next, diff);
+          cm.className = "count-main " + urgencyClass(diff);
 
 
           document.getElementById("hero-stops").innerHTML = stopsHtml(next.stops, false);
@@ -1354,13 +1362,13 @@
           }
 
           // following buses: letter, time, minutes, stop chain — nothing
-          // else. C return shows 天鑽開出·大埔墟候車 instead of minutes,
-          // because its time is the 天鑽 departure, not a boarding time.
+          // else. C times are approx boarding times （約）: outbound at
+          // 12座, return at 新達廣場.
           document.getElementById("next-rows").innerHTML = following.map(function (d) {
             return "<div class='next-row" + (d.cReturn ? " c-return" : "") + "'>" + lineTag(d.line) +
-              "<span class='t num'>" + (d.dir === "return" && !d.cReturn ? "約" : "") + d.label + "</span>" +
+              "<span class='t num'>" + (d.dir === "return" || d.cOut ? "約" : "") + d.label + "</span>" +
               (d.cReturn
-                ? "<span class='in c-note'>天鑽開出 · 大埔墟候車</span>"
+                ? "<span class='in c-note'>新達廣場 · " + countdownText(d.ms - nowMs) + "</span>"
                 : "<span class='in'>" + countdownText(d.ms - nowMs) + "</span>") +
               (d.last ? "<span class='last-tag'>尾班</span>" : "") +
               "<span class='stops'>" + stopsHtml(d.stops, false) + "</span></div>";
@@ -1397,10 +1405,10 @@
               }
               return "<div class='" + cls + "'><div class='chip-head'>" +
                 "<span class='chip-time'>" + lineTag(e.line) + " " +
-                (listDir === "return" && !e.cReturn ? "約" : "") + e.label +
+                (listDir === "return" || e.cOut ? "約" : "") + e.label +
                 (e.last ? "<span class='chip-sub'>尾班</span>" : "") + "</span></div>" +
                 (e.cReturn
-                  ? "<span class='chip-c-note'>天鑽開出 · 大埔墟候車</span>" : "") +
+                  ? "<span class='chip-c-note'>新達廣場上車</span>" : "") +
                 "<span class='chip-stops'>" + stopsHtml(e.stops, true) + "</span></div>";
             }).join("");
             return "<div class='hour-row'><div class='hour-label'>" + h + "時</div>" +
@@ -1419,25 +1427,19 @@
           wLogo.className = "w-logo" + (next.line === "A" ? " line-a" : next.line === "C" ? " line-c" : "");
           document.getElementById("w-label").textContent = wCompact
             ? (wDay ? wDay : "") + (next.cReturn
-                ? "返屋企·大埔墟→" + towerLabel()
+                ? "返屋企·新達廣場→" + towerLabel()
                 : isReturn ? "返屋企·" + towerLabel() : "出街·" + towerLabel() + "上車")
             : (wDay ? wDay + " · " : "") + (next.cReturn
-                ? "返屋企 · 大埔墟候車 → " + towerLabel()
+                ? "返屋企 · 新達廣場 → " + towerLabel()
                 : isReturn
                 ? "返屋企 · 南運路 → " + towerLabel()
                 : "出街 · " + towerLabel() + "上車 → " + (next.line === "C" ? "大埔墟" : "南運路"));
           document.getElementById("w-time").innerHTML =
-            (isReturn && !next.cReturn ? "<span class='w-approx'>約</span>" : "") + next.label;
+            (isReturn || next.cOut ? "<span class='w-approx'>約</span>" : "") + next.label;
           var wc = document.getElementById("w-count");
-          if (next.cReturn) {
-            // No boarding countdown for C: label the 天鑽 departure instead.
-            wc.innerHTML = "天鑽開出";
-            wc.className = "w-count c-return";
-          } else {
-            wc.innerHTML = countdownText(diff) +
-              (next.last ? "<span class='w-last'>尾班車</span>" : "");
-            wc.className = "w-count " + urgencyClass(diff);
-          }
+          wc.innerHTML = heroCountdown(next, diff) +
+            (next.last ? "<span class='w-last'>尾班車</span>" : "");
+          wc.className = "w-count " + urgencyClass(diff);
           document.getElementById("w-stops").innerHTML = stopsHtml(next.stops, true);
           var second = following[0] || null;
           var wSecond = document.getElementById("w-second");
@@ -1446,9 +1448,9 @@
             wSecond.innerHTML =
               "<span class='w2-logo" + (second.line === "A" ? " line-a" : second.line === "C" ? " line-c" : "") +
                 "'>" + second.line + "</span>" +
-              "<span class='t num'>" + (second.dir === "return" && !second.cReturn ? "約" : "") + second.label + "</span>" +
+              "<span class='t num'>" + (second.dir === "return" || second.cOut ? "約" : "") + second.label + "</span>" +
               (second.cReturn
-                ? "<span class='in c-note'>天鑽開出</span>"
+                ? "<span class='in c-note'>新達廣場</span>"
                 : "<span class='in'>" + countdownText(second.ms - nowMs) + "</span>") +
               (second.last ? "<span class='last-tag'>尾班</span>" : "") +
               "<span class='stops'>" + stopsHtml(second.stops, true) + "</span>";
@@ -1670,6 +1672,8 @@
           return d.getUTCHours() + ":" + pad(d.getUTCMinutes());
         }
         // Outbound departures that actually stop at the boarding tower.
+        // Planner maths uses baseMs/baseLabel (timetable departure),
+        // not the C approx boarding time shown on the main screen.
         // Purple B*接載 services replace all-stops A services, so they
         // count for every tower. Same time+line duplicates keep the
         // arrangement that stops at this tower.
@@ -1680,7 +1684,7 @@
           return departures("out", dayStart, type, offset).filter(function (d) {
             if (d.stops.color !== "purple" &&
                 d.stops.text.split(">").indexOf(want) < 0) return false;
-            var key = d.line + ":" + d.label;
+            var key = d.line + ":" + d.baseLabel;
             if (seen[key]) return false;
             seen[key] = true;
             return true;
@@ -1697,9 +1701,9 @@
             ? (plannerState.scenario === "lucky" ? 1 : 5) : 0;
           var afterShuttle = 10 + wait + station[3] + plannerState.walkAfter;
           var future = plannerDeps(todayStart, 0)
-            .filter(function (d) { return d.ms > nowMs; });
+            .filter(function (d) { return d.baseMs > nowMs; });
           if (!future.length) return 1;
-          return future[0].ms + afterShuttle * 60000 > apptToday ? 1 : 0;
+          return future[0].baseMs + afterShuttle * 60000 > apptToday ? 1 : 0;
         }
         function computePlanner(nowMs, scenario) {
           plannerState.offset = plannerOffset(nowMs);
@@ -1714,8 +1718,8 @@
           var afterShuttle = 10 + wait + mtrMin + plannerState.walkAfter;
           var deadline = apptMs - plannerState.buffer * 60000 - afterShuttle * 60000;
           var future = plannerDeps(apptDay, plannerState.offset)
-            .filter(function (d) { return d.ms > nowMs; });
-          var feasible = future.filter(function (d) { return d.ms <= deadline; });
+            .filter(function (d) { return d.baseMs > nowMs; });
+          var feasible = future.filter(function (d) { return d.baseMs <= deadline; });
           var pick = null, safer = null, status = "ok", pickNextDay = false;
           if (apptMs <= nowMs) {
             status = "past";
@@ -1723,30 +1727,30 @@
             pick = feasible[feasible.length - 1];
             // Safer = strictly earlier departure (another line at the
             // same minute is not safer).
-            var earlier = future.filter(function (d) { return d.ms < pick.ms; });
+            var earlier = future.filter(function (d) { return d.baseMs < pick.baseMs; });
             safer = earlier.length ? earlier[earlier.length - 1] : null;
           } else if (future.length) {
             pick = future[0];
-            status = pick.ms + afterShuttle * 60000 <= apptMs ? "tight" : "late";
+            status = pick.baseMs + afterShuttle * 60000 <= apptMs ? "tight" : "late";
           } else {
             var nextDay = plannerDeps(apptDay + 86400000, plannerState.offset + 1);
             pick = nextDay[0] || null;
             pickNextDay = true;
             status = "late";
           }
-          var arrival = pick ? pick.ms + afterShuttle * 60000 : null;
+          var arrival = pick ? pick.baseMs + afterShuttle * 60000 : null;
           return {
             apptDay: apptDay, apptMs: apptMs, station: station,
             mtrMin: mtrMin, wait: wait, afterShuttle: afterShuttle,
             pick: pick, safer: safer, status: status, pickNextDay: pickNextDay,
             arrival: arrival, stopBuffer: stopBuffer, lucky: lucky,
-            leave: pick ? pick.ms - (plannerState.walkTo + stopBuffer) * 60000 : null,
+            leave: pick ? pick.baseMs - (plannerState.walkTo + stopBuffer) * 60000 : null,
             early: arrival ? Math.round((apptMs - arrival) / 60000) : null
           };
         }
         function plannerTimeline(c, nowMs) {
           var pick = c.pick;
-          var atTaiPo = pick.ms + 10 * 60000;
+          var atTaiPo = pick.baseMs + 10 * 60000;
           var html = "<div class='pl-leave'>" +
             "<span class='pl-leave-label'>出門</span>" +
             "<span class='pl-leave-time num'>" +
@@ -1761,16 +1765,16 @@
             ? "<span class='early'>早" + c.early + "分</span>"
             : "<span class='late'>遲" + (-c.early) + "分</span>";
           html += "<div class='pl-timeline num'>" + lineTag(pick.line) + " " +
-            pick.label + "<span class='arr'>→</span>大埔墟" + fmtClock(atTaiPo);
+            pick.baseLabel + "<span class='arr'>→</span>大埔墟" + fmtClock(atTaiPo);
           if (c.mtrMin > 0) {
             html += "<span class='arr'>→</span>" + c.station[1] +
               "約" + fmtClock(c.arrival);
           }
           html += "（" + earlyHtml + "）</div>";
           if (c.safer) {
-            var saferLeave = c.safer.ms - (plannerState.walkTo + c.stopBuffer) * 60000;
+            var saferLeave = c.safer.baseMs - (plannerState.walkTo + c.stopBuffer) * 60000;
             html += "<div class='pl-safer'>穩陣 " + lineTag(c.safer.line) +
-              " <span class='num'>" + c.safer.label + "</span> · <strong class='num'>" +
+              " <span class='num'>" + c.safer.baseLabel + "</span> · <strong class='num'>" +
               fmtClock(saferLeave) + "出門</strong></div>";
           }
           return html;
