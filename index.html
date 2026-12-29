@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-HK">
-  <head><meta name="robots" content="noindex, nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="天鑽巴士">
+  <head><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
@@ -706,8 +706,20 @@
       html[data-hatch-size="watch"] .w-second .in { font-size: 12px; }
       html[data-hatch-size="small"] .w-second .stops,
       html[data-hatch-size="watch"] .w-second .stops {
-        flex-basis: 100%; margin-left: 0; font-size: 11.5px; line-height: 1.3;
+        display: none;
       }
+      html[data-hatch-size="small"] .widget,
+      html[data-hatch-size="watch"] .widget { padding: 12px 20px 8px; }
+      html[data-hatch-size="small"] .w-logo-letter,
+      html[data-hatch-size="watch"] .w-logo-letter { font-size: 16px; line-height: 1.1; }
+      html[data-hatch-size="small"] .w-time,
+      html[data-hatch-size="watch"] .w-time { font-size: 30px; }
+      html[data-hatch-size="small"] .w-count,
+      html[data-hatch-size="watch"] .w-count { font-size: 18px; }
+      html[data-hatch-size="small"] .w-stops,
+      html[data-hatch-size="watch"] .w-stops { font-size: 11.5px; white-space: nowrap; }
+      html[data-hatch-size="small"] .w-stops .stop-hl,
+      html[data-hatch-size="watch"] .w-stops .stop-hl { padding: 0 2px; }
 
       /* round watch: centred inside the circle, second bus time only */
       html[data-hatch-size="watch_round"] .widget {
@@ -902,11 +914,11 @@
         };
         var RET_A = { // Route A return, T9/T12/T18/T2-stopping (green/yellow) services only
           weekday: times("9:17,9:27,10:17,10:32,11:02,11:32,11:47,12:02,12:17,12:47,13:17,13:32,13:47,14:02,14:17,14:32,14:47,15:02,15:12,15:22,15:32,15:42,15:52,16:02,16:12,16:22,16:32,16:42,16:52,17:02,17:12,17:22,17:37,17:52,18:17,18:37,19:02,19:27,19:52,20:12,20:27,20:42,20:57,21:12,21:27,21:42,21:57,22:12,22:27,22:37,22:47,22:57,23:07"),
-          holiday: times("6:37,6:52,7:07,7:22,7:37,7:52,8:07,8:22,8:37,8:52,9:07,9:17,9:27,9:37,9:47,10:02,10:17,10:32,10:47,11:02,11:17,11:32,11:47,12:02,12:17,12:22,12:32,12:37,12:42,12:52,12:57,13:02,13:12,13:17,13:22,13:32,13:37,14:47,15:02,15:17,15:32,15:47,16:02,16:22,16:37,16:52,19:12,19:32,19:42,19:52,20:07,20:22,20:37,20:52,21:07,21:22,21:37,21:52,22:07,22:22,22:37,22:52,23:07")
+          holiday: times("6:37,6:52,7:07,7:22,7:37,7:52,8:07,8:22,8:37,8:52,9:07,9:17,9:27,9:37,9:47,10:02,10:17,10:32,10:47,11:02,11:17,11:32,11:47,12:02,14:47,15:02,15:17,15:32,15:47,16:02,16:22,16:37,16:52,19:12,19:32,19:42,19:52,20:07,20:22,20:37,20:52,21:07,21:22,21:37,21:52,22:07,22:22,22:37,22:52,23:07")
         };
         var RET_B = { // Route B return, all services stop at T12
           weekday: times("6:40,6:45,7:00,7:10,7:15,7:20,7:25,7:30,7:40,7:45,7:50,7:55,8:05,8:10,8:15,8:20,8:30,8:35,8:40,8:45,9:00,9:05,9:15,9:25,9:35,9:45,9:55,10:05,10:15,10:30,10:45,11:00,11:15,11:30,11:45,12:00,12:15,12:30,12:45,13:00,13:15,13:30,13:40,13:50,14:00,14:10,14:20,14:30,14:40,14:50,15:00,15:10,15:20,15:30,15:40,15:50,16:00,16:10,16:20,16:30,16:40,16:50,17:05,17:20,17:30,17:45,17:55,18:10,18:20,18:30,18:35,18:45,18:55,19:00,19:10,19:20,19:25,19:35,19:45,19:50,20:00,20:15,20:25,20:40,20:50,21:05,21:15,21:30,21:40,21:55,22:05,22:20,22:30,22:40,22:50,23:00,23:15,23:30"),
-          holiday: times("6:40,6:55,7:05,7:15,7:25,7:35,7:45,7:55,8:05,8:15,8:25,8:35,8:45,8:55,9:05,9:15,9:25,9:35,9:45,9:55,10:10,10:25,10:40,10:55,11:10,11:25,11:40,11:55,12:10,12:20,12:25,12:35,12:45,12:55,13:05,13:10,13:20,13:30,13:35,13:45,13:55,14:00,14:10,14:20,14:25,14:35,14:50,15:05,15:20,15:35,15:50,16:00,16:10,16:20,16:30,16:40,16:50,17:00,17:10,17:20,17:30,17:35,17:45,17:55,18:00,18:10,18:20,18:25,18:35,18:45,18:50,19:00,19:15,19:25,19:40,19:50,20:05,20:20,20:30,20:40,20:55,21:05,21:20,21:30,21:45,21:55,22:05,22:15,22:25,22:35,22:45,22:55,23:15,23:30")
+          holiday: times("6:40,6:55,7:05,7:15,7:25,7:35,7:45,7:55,8:05,8:15,8:25,8:35,8:45,8:55,9:05,9:15,9:25,9:35,9:45,9:55,10:10,10:25,10:40,10:55,11:10,11:25,11:40,11:55,12:10,12:20,12:25,12:35,12:45,12:55,13:05,13:10,13:20,13:30,13:35,13:45,13:55,14:00,14:10,14:20,14:25,14:35,14:50,15:05,15:20,15:35,15:50,16:00,16:10,16:20,16:30,16:40,16:50,17:00,17:10,17:20,17:30,17:35,17:45,17:55,18:00,18:10,18:20,18:25,18:35,18:45,18:50,19:00,19:15,19:25,19:40,19:50,20:05,20:15,20:30,20:40,20:55,21:05,21:20,21:30,21:45,21:55,22:05,22:15,22:25,22:35,22:45,22:55,23:15,23:30")
         };
         var C_OUT = { // Route C, The Regent departures only (no Nam Wan Rd time published);
                       // boarding ≈ +5分鐘 at 12座 outbound, +20分鐘 at 新達廣場 return
@@ -952,9 +964,13 @@
         //   yellow 特別班次（繁忙時段）: return T9/T12/T18/T2
         //   orange C 大埔墟延長線: pick-up T2/T9/T18/T15; return T9/T12/T18/T2
         //   purple 非繁忙特別: weekday A, picked up by Route B*
-        // The legend gives outbound pick-up stops only for pink and C, so
-        // other outbound services are labelled with their arrangement and
-        // return stops only — no invented pick-up stops.
+        // Outbound chains are PICK-UP stops, never return stops: A picks
+        // up at 2座 only (it serves towers 1–6), even though green/yellow
+        // A return services drop off at 9/12/18/2座. Showing the return
+        // chain outbound once sent a 12座 passenger down for a 12:40 A
+        // bus that never stops there. B chains and pink/C pick-ups are
+        // as printed; C also passes 12座 about 5 minutes after departure
+        // (see departures filter).
         function setOf(s) {
           var o = {};
           s.split(",").forEach(function (t) { o[t] = true; });
@@ -970,7 +986,7 @@
         var B_WD_PINK_OUT = setOf("6:35,6:55,7:05,7:20,7:30,7:50,7:55,8:20,8:45");
         var B_WD_BLUE_OUT = setOf("6:30,6:45,7:10,7:15,7:35,7:40,7:45,8:00,8:05,8:10,8:25,8:30,8:35,8:50,8:55,18:00,18:10,18:20,18:25,18:35,18:45,18:50,19:00,19:10,19:15,19:25,19:35,19:40,19:50");
         // Pink B return times pair with the pink outbound rows on the sheet.
-        var B_WD_PINK_RET = setOf("6:45,7:10,7:15,7:40,8:05,8:30");
+        var B_WD_PINK_RET = setOf("6:45,7:15,7:40,8:05,8:30");
         // Yellow A return times pair with the yellow A outbound rows.
         var A_WD_YELLOW_RET = setOf("18:17,18:37,19:02,19:27,19:52");
         var A_RET_T12 = {
@@ -1017,19 +1033,22 @@
             return chain("blue", "9座>12座>18座");
           }
           if (line === "A") {
+            // Pick-up is 2座 only, whatever the colour arrangement;
+            // 9>12>18>2 is the RETURN drop-off chain for green/yellow.
             if (type === "weekday" && A_WD_PURPLE[label]) {
+              // Stops unknown: label only, never claim a tower chain.
               return chain("purple", "B*線接載");
             }
             if (type === "weekday" && A_WD_YELLOW[label]) {
-              return chain("yellow", "9座>12座>18座>2座");
+              return chain("yellow", "2座");
             }
             var aGreen = type === "weekday"
               ? !!A_WD_GREEN[label] || inRange(label, "13:10", "17:45") ||
                 inRange(label, "20:05", "23:00")
-              : inRange(label, "6:30", "11:55") || inRange(label, "12:10", "13:30") ||
+              : inRange(label, "6:30", "11:55") ||
                 inRange(label, "14:40", "16:45") || inRange(label, "19:05", "23:00");
             return aGreen
-              ? chain("green", "9座>12座>18座>2座")
+              ? chain("green", "2座")
               : chain("blue", "2座");
           }
           if (type === "weekday" && B_WD_PINK_OUT[label]) {
@@ -1172,10 +1191,12 @@
           var out = raw.map(function (r) {
             // C timetable times are estate departures. Effective
             // label/ms are the approx boarding time: outbound +5分鐘
-            // （約到12座， so a C bus stays next through that window),
-            // return +20分鐘 （新達廣場上車）. baseLabel/baseMs keep the
+            // only at 12座 （約到12座， so a C bus stays next through
+            // that window); at 2/9/18座 the basis is the estate
+            // departure itself, still labelled 約. Return +20分鐘
+            // （新達廣場上車）. baseLabel/baseMs keep the
             // timetable departure for the planner, unchanged.
-            var cOffset = r.line === "C" ? (dir === "return" ? 20 : 5) : 0;
+            var cOffset = r.line === "C" ? (dir === "return" ? 20 : (towerMode === "12" ? 5 : 0)) : 0;
             var baseMin = toMin(r.label);
             return {
               label: fmtMin(baseMin + cOffset),
@@ -1193,12 +1214,18 @@
               last: false
             };
           });
-          if (dir === "return") {
-            var want = towerMode + "座";
-            out = out.filter(function (d) {
-              return d.stops.text.split(">").indexOf(want) >= 0;
-            });
-          }
+          // Only buses that actually serve the selected tower: outbound
+          // pick-up stops, return drop-off stops. So A outbound (2座
+          // only) never shows as a 9/12/18座 next bus, and pink B
+          // (9>18>15>9) never shows for 12座. C outbound counts for
+          // 12座 via its 約+5分鐘 pass, though 12座 is not in its
+          // printed pick-up chain.
+          var want = towerMode + "座";
+          out = out.filter(function (d) {
+            if (d.cOut && towerMode === "12") return true;
+            if (d.stops.color === "purple") return towerMode === "2";
+            return d.stops.text.split(">").indexOf(want) >= 0;
+          });
           var colorRank = { blue: 0, pink: 1, yellow: 1, green: 2, orange: 2, purple: 2 };
           out.sort(function (a, b) {
             return a.ms - b.ms || (a.line < b.line ? -1 : a.line > b.line ? 1 : 0) ||
@@ -1221,7 +1248,7 @@
         // C outbound inside the 5-minute window after estate departure:
         // count down to the approx 12座 arrival, e.g. 約3分鐘到12座.
         function heroCountdown(dep, diffMs) {
-          if (dep.cOut && diffMs <= 5 * 60000) {
+          if (dep.cOut && towerMode === "12" && diffMs <= 5 * 60000) {
             return "約" + Math.max(1, Math.ceil(diffMs / 60000)) + "分鐘到12座";
           }
           return countdownText(diffMs);
@@ -1299,7 +1326,6 @@
           var nowDate = new Date(nowMs);
           var typeName = info.effType === "holiday" ? "假日" : "平日";
           var isReturn = info.effDir === "return";
-          if (!next) return;
 
           // status bar
           document.getElementById("clock").textContent =
@@ -1318,6 +1344,42 @@
             geoEl.style.display = geoShow ? "" : "none";
           }
 
+
+          // No boardable bus at all: A線 picked while the tower is not
+          // 2座 (A picks up at 2座 only). Say so plainly instead of
+          // leaving a stale bus on screen.
+          if (!next) {
+            var onlyLine = lineMode === "all" ? "B" : lineMode;
+            var msg = onlyLine + "車只停2座上車";
+            var badge0 = document.getElementById("route-badge");
+            badge0.innerHTML = "<span class='route-letter'>" + onlyLine + "</span>線";
+            badge0.className = "route-badge" + (onlyLine === "A" ? " line-a" : onlyLine === "C" ? " line-c" : "");
+            document.getElementById("route-text").textContent = msg;
+            document.getElementById("hero-time").textContent = "--:--";
+            document.getElementById("count-main").textContent = "";
+            document.getElementById("hero-arrival").textContent = "";
+            document.getElementById("hero-stops").innerHTML =
+              "<span class='blk-dot blk-blue'></span>2座";
+            document.getElementById("hero-corner").innerHTML = "";
+            document.getElementById("hero-alert").textContent = "";
+            document.getElementById("hero-alert").className = "hero-alert";
+            document.getElementById("next-rows").innerHTML = "";
+            document.getElementById("list-title").textContent = "今日之後";
+            document.getElementById("hour-rows").innerHTML = "";
+            var wLogo0 = document.getElementById("w-logo");
+            wLogo0.innerHTML = "<span class='w-logo-letter'>" + onlyLine +
+              "</span><span class='w-logo-suffix'>線</span>";
+            wLogo0.className = "w-logo" + (onlyLine === "A" ? " line-a" : "");
+            document.getElementById("w-label").textContent = msg;
+            document.getElementById("w-time").textContent = "--:--";
+            document.getElementById("w-count").textContent = "";
+            document.getElementById("w-stops").innerHTML =
+              "<span class='blk-dot blk-blue'></span>2座";
+            document.getElementById("w-second").style.display = "none";
+            document.getElementById("w-second").innerHTML = "";
+            updatePlanner(nowMs);
+            return;
+          }
 
           document.getElementById("following").style.display = "";
           document.getElementById("hero-time").style.display = "";
@@ -1671,19 +1733,21 @@
           var d = new Date(ms);
           return d.getUTCHours() + ":" + pad(d.getUTCMinutes());
         }
-        // Outbound departures that actually stop at the boarding tower.
-        // Planner maths uses baseMs/baseLabel (timetable departure),
-        // not the C approx boarding time shown on the main screen.
-        // Purple B*接載 services replace all-stops A services, so they
-        // count for every tower. Same time+line duplicates keep the
-        // arrangement that stops at this tower.
+        // Outbound departures that actually pick up at the boarding
+        // tower (departures() already filters by pick-up stops, so A
+        // never counts at 9/12/18座, and C counts at 12座 via its
+        // 約+5分鐘 pass; at 2/9/18座 C uses the departure basis).
+        // Purple B* services are excluded — their stops are unknown,
+        // so the planner never assumes they serve this tower.
+        // Catchability and leave-home use the approx boarding time
+        // (ms/label, same as the main screen); arrival maths uses
+        // baseMs (estate departure). Same time+line duplicates keep
+        // the arrangement that stops at this tower.
         function plannerDeps(dayStart, offset) {
           var type = dayType(dayStart).type;
-          var want = towerMode + "座";
           var seen = {};
           return departures("out", dayStart, type, offset).filter(function (d) {
-            if (d.stops.color !== "purple" &&
-                d.stops.text.split(">").indexOf(want) < 0) return false;
+            if (d.stops.color === "purple") return false;
             var key = d.line + ":" + d.baseLabel;
             if (seen[key]) return false;
             seen[key] = true;
@@ -1701,7 +1765,7 @@
             ? (plannerState.scenario === "lucky" ? 1 : 5) : 0;
           var afterShuttle = 10 + wait + station[3] + plannerState.walkAfter;
           var future = plannerDeps(todayStart, 0)
-            .filter(function (d) { return d.baseMs > nowMs; });
+            .filter(function (d) { return d.ms > nowMs; });
           if (!future.length) return 1;
           return future[0].baseMs + afterShuttle * 60000 > apptToday ? 1 : 0;
         }
@@ -1718,7 +1782,7 @@
           var afterShuttle = 10 + wait + mtrMin + plannerState.walkAfter;
           var deadline = apptMs - plannerState.buffer * 60000 - afterShuttle * 60000;
           var future = plannerDeps(apptDay, plannerState.offset)
-            .filter(function (d) { return d.baseMs > nowMs; });
+            .filter(function (d) { return d.ms > nowMs; });
           var feasible = future.filter(function (d) { return d.baseMs <= deadline; });
           var pick = null, safer = null, status = "ok", pickNextDay = false;
           if (apptMs <= nowMs) {
@@ -1744,7 +1808,7 @@
             mtrMin: mtrMin, wait: wait, afterShuttle: afterShuttle,
             pick: pick, safer: safer, status: status, pickNextDay: pickNextDay,
             arrival: arrival, stopBuffer: stopBuffer, lucky: lucky,
-            leave: pick ? pick.baseMs - (plannerState.walkTo + stopBuffer) * 60000 : null,
+            leave: pick ? pick.ms - (plannerState.walkTo + stopBuffer) * 60000 : null,
             early: arrival ? Math.round((apptMs - arrival) / 60000) : null
           };
         }
@@ -1765,16 +1829,18 @@
             ? "<span class='early'>早" + c.early + "分</span>"
             : "<span class='late'>遲" + (-c.early) + "分</span>";
           html += "<div class='pl-timeline num'>" + lineTag(pick.line) + " " +
-            pick.baseLabel + "<span class='arr'>→</span>大埔墟" + fmtClock(atTaiPo);
+            (pick.cOut ? "約" : "") + pick.label +
+            "<span class='arr'>→</span>大埔墟" + fmtClock(atTaiPo);
           if (c.mtrMin > 0) {
             html += "<span class='arr'>→</span>" + c.station[1] +
               "約" + fmtClock(c.arrival);
           }
           html += "（" + earlyHtml + "）</div>";
           if (c.safer) {
-            var saferLeave = c.safer.baseMs - (plannerState.walkTo + c.stopBuffer) * 60000;
+            var saferLeave = c.safer.ms - (plannerState.walkTo + c.stopBuffer) * 60000;
             html += "<div class='pl-safer'>穩陣 " + lineTag(c.safer.line) +
-              " <span class='num'>" + c.safer.baseLabel + "</span> · <strong class='num'>" +
+              " <span class='num'>" + (c.safer.cOut ? "約" : "") + c.safer.label +
+              "</span> · <strong class='num'>" +
               fmtClock(saferLeave) + "出門</strong></div>";
           }
           return html;
